@@ -1,42 +1,41 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-import CartList from "../components/CartList";
-import "../styles/Cart.css";
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
+import { Spinner } from 'react-bootstrap';
+import { fetchCart } from '../redux/slices/cartSlice';
+import CartList from '../components/CartList';
+import '../styles/Cart.css';
 
 const CartPage = () => {
-  const [cartItems, setCartItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+  const { items: cartItems, status } = useSelector((state) => state.cart);
 
   useEffect(() => {
-    fetchCartItems();
-  }, []);
+    dispatch(fetchCart());
+  }, [dispatch]);
 
-  const fetchCartItems = async () => {
-    try {
-      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/cart`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
-      setCartItems(response.data?.items || []);
-    } catch (error) {
-      console.error("Error fetching cart items:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const validItems = Array.isArray(cartItems)
+    ? cartItems.filter((entry) => Boolean(entry?.item))
+    : [];
 
   return (
     <div className="cart-page-wrapper">
       <div className="cart-page">
-        <h1>Shopping Cart</h1>
-        {loading ? (
-          <p>Loading...</p>
-        ) : cartItems.length === 0 ? (
+        <h1>Your Cart</h1>
+        {status === 'loading' && validItems.length === 0 ? (
+          <div className="text-center py-5">
+            <Spinner animation="border" variant="primary" role="status" />
+          </div>
+        ) : validItems.length === 0 ? (
           <div className="empty-cart">
             <h2>Your cart is empty</h2>
-            <p>Explore our items and add something to your cart!</p>
+            <p>Explore our freshly prepared dishes and add something delicious.</p>
+            <Link to="/#categories" className="checkout-btn d-inline-block text-decoration-none mt-3">
+              Browse Menu
+            </Link>
           </div>
         ) : (
-          <CartList cartItems={cartItems} refreshCart={fetchCartItems} />
+          <CartList cartItems={validItems} />
         )}
       </div>
     </div>

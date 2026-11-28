@@ -1,80 +1,106 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Container, Row, Col, Card, Button } from 'react-bootstrap';
 import { FaHeart, FaShoppingCart } from 'react-icons/fa';
 import { useDispatch } from 'react-redux';
+import { useNavigate, Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { addToCart } from '../redux/slices/cartSlice';
+import { useUser } from '../context/UserContext';
+import { usePreferences } from '../context/PreferencesContext';
+import { getFavorites, toggleFavoriteItem } from '../utils/favorites';
+import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
+import { formatPrice } from '../utils/format';
 import '../styles/Favorites.css';
 
 function FavoritesPage() {
-  const [favorites, setFavorites] = useState([]);
+  const [favorites, setFavorites] = useState(() => getFavorites());
   const dispatch = useDispatch();
-
-  const loadFavorites = () => {
-    try {
-      const stored = localStorage.getItem('favorites');
-      const parsed = stored ? JSON.parse(stored) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (error) {
-      console.error('Failed to parse favorites:', error);
-      return [];
-    }
-  };
-
-  const saveFavorites = (items) => {
-    localStorage.setItem('favorites', JSON.stringify(items));
-  };
+  const navigate = useNavigate();
+  const { user } = useUser();
+  const { preferences } = usePreferences();
 
   useEffect(() => {
-    setFavorites(loadFavorites());
+    const sync = () => setFavorites(getFavorites());
+    window.addEventListener('favorites:updated', sync);
+    return () => window.removeEventListener('favorites:updated', sync);
   }, []);
 
-  const handleRemoveFavorite = (id) => {
-    const next = favorites.filter(item => (item._id || item.id) !== id);
-    setFavorites(next);
-    saveFavorites(next);
+  const handleRemoveFavorite = (item) => {
+    const { list } = toggleFavoriteItem(item);
+    setFavorites(list);
+    toast.info(`Removed ${item.name} from favorites`);
   };
 
-  const handleAddToCart = (item) => {
-    if (!item?._id) return;
-    dispatch(addToCart({ itemId: item._id, quantity: 1 }));
+  const handleAddToCart = async (item) => {
+    if (!user) {
+      toast.info('Please log in to add items to your cart.');
+      navigate('/login');
+      return;
+    }
+    if (!item?._id) {
+      toast.info('Browse this dish from a menu category to order.');
+      return;
+    }
+    try {
+      await dispatch(addToCart({ itemId: item._id, quantity: 1 })).unwrap();
+      toast.success(`${item.name} added to cart`);
+    } catch (error) {
+      toast.error(typeof error === 'string' ? error : 'Could not add item to cart');
+    }
   };
 
   return (
     <div className="favorites-page-wrapper">
-      <Container className="favorites-page mt-5 pt-5">
+      <Container className="favorites-page">
         <h1 className="text-center mb-4">Your Favorites</h1>
-        
+
         <div className="favorites-box">
           {favorites.length === 0 ? (
-            <div className="text-center text-muted py-4">No favorites yet.</div>
+            <div className="text-center py-4">
+              <p className="mb-3">No favorite dishes saved yet.</p>
+              <Link to="/#categories" className="btn btn-primary">
+                Explore Menu
+              </Link>
+            </div>
           ) : (
-            <Row>
+            <Row className="g-4">
               {favorites.map((item) => (
-                <Col key={item._id || item.id} md={4} className="mb-4">
-                  <Card className="favorite-card">
+                <Col key={item._id || item.id} sm={6} lg={4}>
+                  <Card className="favorite-card h-100 border-0">
                     <Card.Img
                       variant="top"
-                      src={
-                        item.image && item.image.startsWith('http')
-                          ? item.image
-                          : `${import.meta.env.VITE_API_BASE_URL}/${item.image}`
-                      }
+                      src={resolveImageUrl(item.image)}
                       alt={item.name}
+                      width={320}
+                      height={200}
                       className="favorite-img"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = FALLBACK_DISH_IMAGE;
+                      }}
                     />
-                    <Card.Body>
+                    <Card.Body className="d-flex flex-column">
                       <Card.Title>{item.name}</Card.Title>
-                      <Card.Text>{item.description}</Card.Text>
-                      <Card.Text className="price">₹{item.price}</Card.Text>
-                      <div className="d-flex justify-content-between">
+                      <Card.Text className="flex-grow-1">
+                        {item.description || 'Signature SpicyyFood dish.'}
+                      </Card.Text>
+                      <Card.Text className="price tabular-nums">
+                        {formatPrice(item.price, preferences.currency)}
+                      </Card.Text>
+                      <div className="d-flex gap-2 mt-2">
                         <Button
-                          variant="danger"
-                          onClick={() => handleRemoveFavorite(item._id || item.id)}
+                          variant="outline-danger"
+                          className="flex-fill"
+                          onClick={() => handleRemoveFavorite(item)}
                         >
-                          <FaHeart className="me-2" /> Remove
+                          <FaHeart className="me-1" aria-hidden="true" /> Remove
                         </Button>
-                        <Button variant="success" onClick={() => handleAddToCart(item)}>
-                          <FaShoppingCart className="me-2" /> Add to Cart
+                        <Button
+                          variant="primary"
+                          className="flex-fill"
+                          onClick={() => handleAddToCart(item)}
+                        >
+                          <FaShoppingCart className="me-1" aria-hidden="true" /> Add
                         </Button>
                       </div>
                     </Card.Body>

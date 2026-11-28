@@ -1,179 +1,48 @@
-/* Container and Layout */
 .contact-container {
-  padding: 0 20px; /* Reduced padding to 10px */
-  background: #ffffff; /* Subtle background gradient */
-  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 8px 16px 32px;
+}
+
+.contact-container h1 {
+  font-size: clamp(1.85rem, 3vw, 2.4rem);
+  font-weight: 800;
+}
+
+.contact-subtitle {
+  color: var(--sf-text-muted);
+  max-width: 560px;
+  margin: 0 auto;
 }
 
 .contact-card,
 .contact-info-card {
-  background-color: linear-gradient(135deg, #f8f9fa, #f1f1f1);
-  border: none;
-  border-radius: 12px;
-  transition: transform 0.3s ease; /* Smooth hover effect */
+  background-color: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-xl);
+  box-shadow: var(--sf-shadow-sm);
 }
 
-.shadow-lg {
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1); /* Stronger shadow */
-}
-
-/* Typography */
-h1 {
-  font-size: 2.8rem; /* Larger font size */
+.contact-card h2,
+.contact-info-card h2 {
+  font-size: 1.35rem;
   font-weight: 700;
-  color: #343a40;
-  letter-spacing: 1px; /* Slight spacing */
 }
 
-h2 {
-  font-size: 2rem;
-  font-weight: 500;
-  color: #495057;
-}
-
-h4 {
-  font-size: 1.6rem;
-  color: #555;
-}
-
-p.contact-detail {
-  font-size: 1rem;
-  color: #666666;
-  margin-bottom: 15px;
+.contact-detail {
   display: flex;
-  align-items: center; /* Align icon with text */
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-surface-muted);
+  border: 1px solid var(--sf-border);
+  color: var(--sf-text-secondary);
 }
 
-/* Icons */
-.icon {
-  font-size: 1.4rem;
-  color: #ff5733 !important;
-}
-
-/* Form Inputs */
-.form-input {
-  border: 2px solid #ff7844 !important; /* Orange border */
-  border-radius: 8px;
-  padding: 10px;
-  transition: border-color 0.3s !important;
-  width: 100% !important; /* Make input field responsive */
-}
-
-.form-input:focus {
-  border-color: #ff3305 !important; /* Border color on focus */
-  box-shadow: none !important;
-}
-
-.form-label{
-  color: #343a40;
-  font-size: 1.1rem;
-}
-
-/* Buttons */
-.contact-submit-btn {
-  background-color: #fc6e36 !important;
-  border: none !important;
-  font-size: 1.2rem !important;
-  font-weight: bold !important;
-  padding: 12px;
-  border-radius: 8px;
-  transition: background-color 0.2s ease, transform 0.2s ease !important; /* Adjusted transition for smoother effect */
-  width: 100%; /* Make button full width on small screens */
-}
-
-.contact-submit-btn:hover {
-  background-color: #ff5733 !important;
-}
-
-/* Optional: Add active state for smoother interaction on click */
-.contact-submit-btn:active {
-  transform: scale(0.98); /* Slight shrink effect on click */
-  transition: transform 0.2s ease; /* Faster transition on click */
-}
-
-.contact-detail{
-  font-size: 1.1rem;
-}
-
-/* Responsive Design */
-@media (max-width: 1200px) {
-  .contact-container {
-    padding: 20px; /* Slight padding for large tablets and desktops */
-  }
-
-  h1 {
-    font-size: 2.5rem; /* Slightly smaller heading on large tablets */
-  }
-
-  h2 {
-    font-size: 1.8rem; /* Slightly smaller subheading */
-  }
-}
-
-@media (max-width: 768px) { /* For tablets and smaller screens */
-  .contact-container {
-    padding: 15px; /* Reduced padding for tablet-sized screens */
-  }
-
-  h1 {
-    font-size: 2.2rem; /* Reduce font size */
-  }
-
-  h2 {
-    font-size: 1.7rem;
-  }
-
-  h4 {
-    font-size: 1.4rem;
-  }
-
-  .submit-btn {
-    font-size: 1rem; /* Reduce button font size */
-    padding: 10px; /* Adjust padding */
-    width: 100%; /* Ensure full width on smaller screens */
-  }
-
-  .icon {
-    font-size: 1.2rem;
-  }
-
-  .form-label{
-    color: #343a40;
-    font-size: 1rem;
-  }
-
-  .contact-detail{
-    font-size: 1rem;
-  }
-}
-
-@media (max-width: 576px) { /* For small mobile devices */
-  .contact-container {
-    padding: 10px; /* Minimal padding for mobile screens */
-  }
-
-  h1 {
-    font-size: 1.8rem; /* Further reduce heading size for mobile */
-  }
-
-  h2 {
-    font-size: 1.5rem;
-  }
-
-  h4 {
-    font-size: 1.2rem;
-  }
-
-  p.contact-detail {
-    font-size: 1rem; /* Adjust text size */
-  }
-
-  .contact-submit-btn {
-    font-size: 0.9rem; /* Reduce button font size */
-    padding: 8px; /* Adjust padding */
-  }
-
-  .contact-detail{
-    font-size: 0.9rem;
-  }
+.contact-detail .icon {
+  font-size: 1.2rem;
+  color: var(--sf-accent-text);
+  margin-top: 3px;
+  flex-shrink: 0;
 }

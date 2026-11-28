@@ -1,4 +1,4 @@
-import React from 'react';
+import PropTypes from 'prop-types';
 import { Modal, Button } from 'react-bootstrap';
 
 function LogoutModal({ show, handleClose, handleConfirm }) {
@@ -7,7 +7,7 @@ function LogoutModal({ show, handleClose, handleConfirm }) {
       <Modal.Header closeButton>
         <Modal.Title>Confirm Logout</Modal.Title>
       </Modal.Header>
-      <Modal.Body>Are you sure you want to log out?</Modal.Body>
+      <Modal.Body>Are you sure you want to sign out of SpicyyFood?</Modal.Body>
       <Modal.Footer>
         <Button variant="secondary" onClick={handleClose}>
           Cancel
@@ -19,5 +19,11 @@ function LogoutModal({ show, handleClose, handleConfirm }) {
     </Modal>
   );
 }
+
+LogoutModal.propTypes = {
+  show: PropTypes.bool.isRequired,
+  handleClose: PropTypes.func.isRequired,
+  handleConfirm: PropTypes.func.isRequired,
+};
 
 export default LogoutModal;

@@ -1,199 +1,124 @@
-/* Footer main styling */
-footer {
-  background-color: #222; /* Darker shade for a more elegant feel */
-  color: #ffffff; /* White text for contrast */
-  text-align: center;
-  padding: 2rem 0; /* Increased padding for a more spacious feel */
+.footer {
+  background-color: #161412;
+  color: #f5f3ef;
+  padding: 48px 0 24px;
+  border-top: 1px solid var(--sf-border);
 }
 
-/* Footer container styling */
 .footer-container {
-  display: flex; /* Use flexbox for layout */
-  justify-content: space-between; /* Space between columns */
-  flex-wrap: wrap; /* Allow columns to wrap */
-  max-width: 100%; /* Make sure it uses the full width */
-  padding: 0 10px; /* Reduce padding for maximum width */
-}
-
-/* Column styling */
-.footer-column {
-  flex: 1; /* Each column takes equal space */
-  padding: 10px; /* Reduced padding within each column */
-  min-width: 200px; /* Ensure a minimum width for small screens */
+  max-width: var(--sf-container-max);
+  margin: 0 auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  text-align: left;
 }
 
 .footer-column h4 {
-  color: #ff5722; /* Brand color for section titles */
-  margin-bottom: 10px; /* Space below titles */
-  font-size: 1.25rem; /* Adjusted font size */
+  color: #fb923c;
+  font-family: var(--sf-font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 14px;
 }
 
 .footer-column p {
-  font-size: 0.9rem; /* Adjusted font size */
-  margin-bottom: 5px; /* Reduce spacing between paragraphs */
-  color: #f2f2f2; /* Neutral color for paragraphs */
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+  color: #d6d3ce;
 }
 
-/* Footer links styling */
-.link {
-  display: block; /* Block links for better spacing */
-  color: #fff;
-  margin: 5px 0; /* Margin for vertical spacing */
-  text-decoration: none;
-  transition: color 0.3s ease, transform 0.3s ease; /* Smooth transition */
+.footer .link {
+  display: block;
+  color: #e7e5e4;
+  margin: 7px 0;
+  font-size: 0.94rem;
+  transition: color 0.16s ease;
 }
 
-.link:hover {
-  color: #ff5722; /* Change color on hover */
+.footer .link:hover {
+  color: #fb923c;
 }
 
-/* Social icons styling */
 .social-icons {
-  display: flex; /* Use flexbox for alignment */
-  justify-content: center; /* Center align icons */
-  margin: 15px 0; /* Margin for spacing */
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0 18px;
 }
 
-.icon {
-  font-size: 32px; /* Increased icon size for visibility */
-  margin: 0 15px; /* Spacing between icons */
-  color: #f2f2f2; /* Neutral color for icons */
-  cursor: pointer;
-  transition: transform 0.3s ease, color 0.3s ease; /* Add transform and color transition on hover */
+.social-icons a {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f5f3ef;
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
 
-/* Specific colors for each social media icon on hover */
-.facebook {
-  color: #4267B2 !important; /* Facebook Blue on hover */
+.social-icons a:hover {
+  background-color: #d9480f;
+  color: #ffffff;
+  transform: translateY(-2px);
 }
 
-.instagram {
-  color: #C13584 !important; /* Instagram Pink on hover */
-}
-
-.twitter {
-  color: #1DA1F2 !important; /* Twitter Blue on hover */
-}
-
-/* Hover effect for all icons */
-.icon:hover {
-  transform: scale(1.2); /* Slightly enlarge icon on hover */
-}
-
-/* Newsletter form styling */
 .newsletter-form {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 10px; /* Increased top margin for spacing */
-  flex-wrap: wrap; /* Ensure it wraps on smaller screens */
+  align-items: stretch;
+  gap: 8px;
 }
 
-/* Input field styling */
 .newsletter-input {
-  border: none;
-  border-radius: 25px 0 0 25px; /* Rounded corners */
-  padding: 12px 20px; /* Increased padding for comfort */
-  width: 100%; /* Use full width */
-  min-width: 200px; /* Maintain a minimum width */
-  transition: width 0.3s ease; /* Smooth transition on width change */
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: var(--sf-radius-pill) !important;
+  padding: 10px 16px !important;
+  min-height: 44px;
 }
 
-/* Placeholder styling */
 .newsletter-input::placeholder {
-  font-size: 0.9rem; /* Adjust size as necessary */
-  color: rgba(255, 255, 255, 0.7); /* Lighter color for contrast */
+  color: #a8a29e !important;
 }
 
-/* Subscribe button styling */
 .subscribe-btn {
-  border: none;
-  background-color: #ff5722;
-  color: white;
-  border-radius: 0 25px 25px 0; /* Rounded corners */
-  padding: 10px 20px;
-  margin-top: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s ease, transform 0.3s ease;
+  border-radius: var(--sf-radius-pill) !important;
+  background-color: #d9480f !important;
+  border-color: #d9480f !important;
+  color: #ffffff !important;
+  flex-shrink: 0;
 }
 
 .subscribe-btn:hover {
-  background-color: #e64a19;
-  transform: scale(1.05);
+  background-color: #ea580c !important;
 }
 
-/* Bottom section styling */
 .footer-bottom {
-  margin-top: 20px; /* Space above the bottom section */
+  max-width: var(--sf-container-max);
+  margin: 32px auto 0;
+  padding: 18px 16px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   text-align: center;
-  color: #ffffff !important; /* Ensure the text color is white for visibility */
-  font-size: 14px; /* Adjust font size for better readability */
+  font-size: 0.875rem;
+  color: #a8a29e;
 }
 
-/* Ensure any muted text is visible */
-.footer .text-muted {
-  color: #ffffff !important; /* Ensure the text color is white for visibility */
-}
-
-/* Responsive styling */
-
-/* Tablets and smaller screens */
-@media (max-width: 992px) {
-  .footer-container {
-    padding: 0 20px; /* Slightly increased padding for a better look on tablets */
-  }
-
-  .footer-column {
-    padding: 8px 15px; /* More padding for spacing on tablet view */
-  }
-
-  .footer-column h4 {
-    font-size: 1.2rem; /* Slightly smaller font for titles */
-  }
-
-  .link {
-    font-size: 16px; /* Slightly smaller link font size */
-  }
-
-  .newsletter-input {
-    width: 180px; /* Adjust width for tablet */
-  }
-
-  .subscribe-btn {
-    padding: 8px 15px; /* Adjust button size for smaller screens */
-  }
-}
-
-/* Mobile and small screens */
 @media (max-width: 768px) {
   .footer-container {
-    padding: 0; /* Remove padding for mobile */
+    grid-template-columns: 1fr;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .social-icons {
+    justify-content: center;
   }
 
   .newsletter-form {
-    flex-direction: column; /* Stack input and button vertically */
-    align-items: stretch; /* Ensure they are full width */
-  }
-
-  .newsletter-input {
-    width: 100%; /* Full width input */
-    margin-bottom: 10px; /* Add space between input and button */
-    border-radius: 25px; /* Fully rounded corners */
-  }
-
-  .subscribe-btn {
-    width: 100%; /* Full width button */
-    border-radius: 25px; /* Fully rounded button */
-  }
-}
-
-/* Very small screens (portrait phones, etc.) */
-@media (max-width: 576px) {
-  .newsletter-input {
-    padding: 8px 15px; /* Reduce padding on smaller screens */
-  }
-
-  .subscribe-btn {
-    padding: 8px 15px; /* Reduce padding on button */
+    flex-direction: column;
   }
 }

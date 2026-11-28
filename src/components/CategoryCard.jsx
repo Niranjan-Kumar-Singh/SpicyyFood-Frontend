@@ -1,41 +1,41 @@
-// src/components/CategoryCard.jsx
-
-import React from 'react';
-import { Card } from 'react-bootstrap';
 import PropTypes from 'prop-types';
-import LazyLoad from 'react-lazyload';
-import '../styles/CategoryCard.css'; // Ensure this import remains
+import { Card } from 'react-bootstrap';
+import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
+import Tilt3DCard from './Tilt3DCard';
+import '../styles/CategoryCard.css';
 
 function CategoryCard({ category }) {
   return (
-    <Card className="category-card h-100 shadow-sm border-0" role="button" aria-label={`Category: ${category.name}`}>
-      <div className="category-card-img-wrapper">
-        <LazyLoad
-          height={200}
-          offset={100}
-          once
-          placeholder={<div className="placeholder-img"></div>}
-        >
+    <Tilt3DCard className="h-100" maxTilt={6}>
+      <Card className="category-card h-100 border-0">
+        <div className="category-card-img-wrapper">
           <Card.Img
             variant="top"
-            src={category.image}
+            src={resolveImageUrl(category.image)}
             alt={category.name}
+            width={300}
+            height={200}
+            loading="lazy"
             className="category-card-img"
-            onError={(e) => { e.target.onerror = null; e.target.src = 'path/to/fallback-image.jpg'; }}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = FALLBACK_DISH_IMAGE;
+            }}
           />
-        </LazyLoad>
-        <div className="category-card-overlay">
-          <Card.Title className="category-card-title">{category.name}</Card.Title>
+          <div className="category-card-overlay">
+            <Card.Title className="category-card-title">{category.name}</Card.Title>
+          </div>
         </div>
-      </div>
-    </Card>
+      </Card>
+    </Tilt3DCard>
   );
 }
 
 CategoryCard.propTypes = {
   category: PropTypes.shape({
     id: PropTypes.string,
-    name: PropTypes.string,
+    _id: PropTypes.string,
+    name: PropTypes.string.isRequired,
     image: PropTypes.string,
   }).isRequired,
 };

@@ -1,96 +1,114 @@
-import React, { useMemo, useState } from 'react';
-import { Card, Button } from 'react-bootstrap';
-import { useDispatch } from 'react-redux';
-import { addToCart } from '../redux/slices/cartSlice';
+import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Card } from 'react-bootstrap';
+import { toast } from 'react-toastify';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
+import { usePreferences } from '../context/PreferencesContext';
+import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
+import { formatPrice } from '../utils/format';
+import { isItemFavorite, toggleFavoriteItem } from '../utils/favorites';
+import VegBadge from './VegBadge';
+import CartStepperButton from './CartStepperButton';
+import DishQuickViewModal from './DishQuickViewModal';
+import Tilt3DCard from './Tilt3DCard';
 import '../styles/ItemCard.css';
 
-function ItemCard({ item }) {
-  const dispatch = useDispatch();
-  const [favTick, setFavTick] = useState(0);
+function ItemCard({ item, onQuickView }) {
+  const { preferences } = usePreferences();
+  const [favorite, setFavorite] = useState(() => isItemFavorite(item));
+  const [showQuickView, setShowQuickView] = useState(false);
 
-  const handleAddToCart = () => {
-    dispatch(addToCart({itemId: item._id, quantity: 1}));
+  useEffect(() => {
+    const syncFav = () => setFavorite(isItemFavorite(item));
+    syncFav();
+    window.addEventListener('favorites:updated', syncFav);
+    return () => window.removeEventListener('favorites:updated', syncFav);
+  }, [item]);
+
+  const handleToggleFavorite = (e) => {
+    e.stopPropagation();
+    const { added } = toggleFavoriteItem(item);
+    setFavorite(added);
+    toast.success(added ? `Saved ${item.name} to favorites` : `Removed ${item.name} from favorites`);
   };
 
-  const favoriteKey = item?._id || item?.id;
-
-  const isFavorite = useMemo(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('favorites') || '[]');
-      return Array.isArray(stored) && stored.some(f => (f._id || f.id) === favoriteKey);
-    } catch {
-      return false;
-    }
-  }, [favoriteKey, favTick]);
-
-  const toggleFavorite = () => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('favorites') || '[]');
-      const list = Array.isArray(stored) ? stored : [];
-      const exists = list.some(f => (f._id || f.id) === favoriteKey);
-      const next = exists
-        ? list.filter(f => (f._id || f.id) !== favoriteKey)
-        : [
-            ...list,
-            {
-              _id: item._id,
-              id: item.id,
-              name: item.name,
-              description: item.description,
-              price: item.price,
-              image: item.image,
-              categoryId: item.categoryId,
-            },
-          ];
-      localStorage.setItem('favorites', JSON.stringify(next));
-      setFavTick((t) => t + 1);
-    } catch (error) {
-      console.error('Failed to update favorites:', error);
+  const openDetails = () => {
+    if (onQuickView) {
+      onQuickView(item);
+    } else {
+      setShowQuickView(true);
     }
   };
 
   return (
-    <Card className="item-card">
-      <button
-        type="button"
-        className={`favorite-btn ${isFavorite ? 'active' : ''}`}
-        onClick={toggleFavorite}
-        aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-      >
-        {isFavorite ? <FaHeart /> : <FaRegHeart />}
-      </button>
-      <Card.Img
-        variant="top"
-        src={item.image && item.image.startsWith('http') ? item.image : `${import.meta.env.VITE_API_BASE_URL}/${item.image}`}
-        alt={item.name || 'Item Image'}
-        onError={(e) => { e.target.onerror = null; e.target.src = 'path/to/fallback-image.jpg'; }}
-      />
-      <Card.Body>
-        <Card.Title className="item-title">{item.name}</Card.Title>
-        <Card.Text className="item-description">
-          {item.description ? item.description : 'No description available.'}
-        </Card.Text>
-        <Card.Text className="item-price">
-          {item.price ? `₹${item.price.toFixed(2)}` : 'N/A'}
-        </Card.Text>
-        <Button variant="primary" className="add-to-cart-btn" onClick={handleAddToCart}>
-          Add to Cart
-        </Button>
-      </Card.Body>
-    </Card>
+    <>
+      <Tilt3DCard className="h-100" maxTilt={5}>
+        <Card className="item-card h-100 border-0" onClick={openDetails} role="article">
+        <div className="item-card-media">
+          <button
+            type="button"
+            className={`favorite-btn ${favorite ? 'active' : ''}`}
+            onClick={handleToggleFavorite}
+            aria-label={favorite ? `Remove ${item.name} from favorites` : `Add ${item.name} to favorites`}
+          >
+            {favorite ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
+          </button>
+          <Card.Img
+            variant="top"
+            src={resolveImageUrl(item.image)}
+            alt={item.name || 'Dish image'}
+            width={300}
+            height={190}
+            loading="lazy"
+            className="item-card-img"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = FALLBACK_DISH_IMAGE;
+            }}
+          />
+        </div>
+
+        <Card.Body className="item-card-body">
+          <div className="d-flex align-items-center justify-content-between gap-2">
+            <VegBadge isVeg={item.isVeg !== false} spiceLevel={item.spiceLevel} />
+          </div>
+          <Card.Title className="item-title">{item.name}</Card.Title>
+          <Card.Text className="item-description">
+            {item.description || 'Freshly prepared with authentic herbs and spices.'}
+          </Card.Text>
+          <div className="item-card-footer">
+            <span className="item-price tabular-nums">
+              {item.price !== undefined ? formatPrice(item.price, preferences.currency) : 'N/A'}
+            </span>
+            <CartStepperButton item={item} label="Add" />
+          </div>
+        </Card.Body>
+      </Card>
+      </Tilt3DCard>
+
+      {!onQuickView && (
+        <DishQuickViewModal
+          item={item}
+          show={showQuickView}
+          onHide={() => setShowQuickView(false)}
+        />
+      )}
+    </>
   );
 }
 
 ItemCard.propTypes = {
   item: PropTypes.shape({
-    _id: PropTypes.string.isRequired, // Fixed for MongoDB
+    _id: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,
-    image: PropTypes.string.isRequired,
+    image: PropTypes.string,
     description: PropTypes.string,
     price: PropTypes.number,
+    isVeg: PropTypes.bool,
+    spiceLevel: PropTypes.string,
+    categoryId: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
   }).isRequired,
+  onQuickView: PropTypes.func,
 };
 
 export default ItemCard;

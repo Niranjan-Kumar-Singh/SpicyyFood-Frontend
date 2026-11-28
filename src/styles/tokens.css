@@ -1,0 +1,95 @@
+/* SpicyyFood Design System Tokens — Warm Culinary Cream + Midnight Gastronomy */
+
+:root {
+  /* Typography: Editorial Serif Display + Crisp Geometric UI Sans */
+  --sf-font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --sf-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* 60% Canvas */
+  --sf-bg: #fbf8f3;
+  --sf-bg-subtle: #f3ece1;
+
+  /* 30% Surfaces & Warm Hairlines */
+  --sf-surface: #ffffff;
+  --sf-surface-elevated: #fffcf7;
+  --sf-surface-muted: #f5eee3;
+  --sf-border: #e6dac8;
+  --sf-border-strong: #d3c2aa;
+
+  /* Espresso Ink Hierarchy */
+  --sf-text: #1e1714;
+  --sf-text-secondary: #463a34;
+  --sf-text-muted: #706259;
+
+  /* 10% Brand Ember Terracotta & Saffron Gold */
+  --sf-accent: #c83e0b;
+  --sf-accent-hover: #a63106;
+  --sf-accent-soft: rgba(200, 62, 11, 0.1);
+  --sf-accent-text: #b83708;
+  --sf-gold: #d97706;
+  --sf-gold-soft: rgba(217, 119, 6, 0.14);
+  --sf-on-accent: #ffffff;
+
+  --sf-success: #15803d;
+  --sf-success-soft: #dcfce7;
+  --sf-warning: #b45309;
+  --sf-warning-soft: #fef3c7;
+  --sf-danger: #dc2626;
+  --sf-danger-soft: #fee2e2;
+  --sf-info: #0369a1;
+  --sf-info-soft: #e0f2fe;
+
+  /* Radii & Layered 3D Elevation */
+  --sf-radius-sm: 10px;
+  --sf-radius-md: 14px;
+  --sf-radius-lg: 18px;
+  --sf-radius-xl: 24px;
+  --sf-radius-pill: 999px;
+
+  --sf-shadow-xs: 0 2px 4px rgba(30, 23, 20, 0.05);
+  --sf-shadow-sm: 0 6px 16px -4px rgba(30, 23, 20, 0.08), 0 2px 6px -1px rgba(30, 23, 20, 0.04);
+  --sf-shadow-md: 0 16px 34px -8px rgba(30, 23, 20, 0.14), 0 4px 12px -2px rgba(200, 62, 11, 0.06);
+  --sf-shadow-lg: 0 26px 52px -12px rgba(30, 23, 20, 0.2), 0 8px 20px -4px rgba(200, 62, 11, 0.12);
+
+  /* Layout */
+  --sf-nav-height: 68px;
+  --sf-container-max: 1220px;
+}
+
+:root[data-theme='dark'] {
+  /* Midnight Gastronomy: Rich Espresso Charcoal + Truffle + Saffron Gold */
+  --sf-bg: #11100f;
+  --sf-bg-subtle: #171513;
+
+  --sf-surface: #1b1917;
+  --sf-surface-elevated: #23201d;
+  --sf-surface-muted: #211e1b;
+  --sf-border: rgba(229, 193, 88, 0.16);
+  --sf-border-strong: rgba(229, 193, 88, 0.28);
+
+  --sf-text: #f5f0eb;
+  --sf-text-secondary: #d7cfc6;
+  --sf-text-muted: #a39b93;
+
+  --sf-accent: #e8591c;
+  --sf-accent-hover: #f97316;
+  --sf-accent-soft: rgba(232, 89, 28, 0.18);
+  --sf-accent-text: #fb923c;
+  --sf-gold: #e5c158;
+  --sf-gold-soft: rgba(229, 193, 88, 0.16);
+  --sf-on-accent: #ffffff;
+
+  --sf-success: #22c55e;
+  --sf-success-soft: rgba(34, 197, 94, 0.16);
+  --sf-warning: #fbbf24;
+  --sf-warning-soft: rgba(251, 191, 36, 0.16);
+  --sf-danger: #f87171;
+  --sf-danger-soft: rgba(248, 113, 113, 0.16);
+  --sf-info: #38bdf8;
+  --sf-info-soft: rgba(56, 189, 248, 0.16);
+
+  --sf-shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --sf-shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.45);
+  --sf-shadow-md: 0 18px 38px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(229, 193, 88, 0.08);
+  --sf-shadow-lg: 0 28px 56px rgba(0, 0, 0, 0.72), 0 0 24px rgba(232, 89, 28, 0.14);
+}

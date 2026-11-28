@@ -1,57 +1,60 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import * as authConstants from '../constants/authConstants'; // Importing constants
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
+import { toast } from 'react-toastify';
 
 export const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // ✅ Add loading state
+  const [loading, setLoading] = useState(true);
 
-  // Load user data from localStorage on component mount
   useEffect(() => {
     try {
       const storedUser = localStorage.getItem('user');
-      if (storedUser) {
+      const storedToken = localStorage.getItem('token');
+      if (storedUser && storedToken) {
         setUser(JSON.parse(storedUser));
+      } else {
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
       }
     } catch (error) {
-      console.error("Failed to load user from localStorage", error);
+      console.error('Failed to load user from localStorage', error);
     } finally {
-      setLoading(false); // ✅ Done loading
+      setLoading(false);
     }
   }, []);
 
-  const handleLogin = (userData) => {
-  try {
-    setUser(userData); // ✅ Set full user object
-    localStorage.setItem('user', JSON.stringify(userData)); // ✅ Save user info
-    localStorage.setItem('token', userData.token); // Optional if you're using token elsewhere
-    console.log(authConstants.LOGIN_SUCCESS);
-  } catch (error) {
-    console.error("Error saving user to localStorage", error);
-    console.log(authConstants.LOGIN_FAIL);
-  }
-};
-
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     setUser(null);
-    try {
-      localStorage.removeItem('user');
-      localStorage.removeItem('token');
-      console.log(authConstants.LOGOUT);
-    } catch (error) {
-      console.error("Error removing user from localStorage", error);
-    }
-  };
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+  }, []);
 
-  const handleUpdateUser = (updatedUserData) => {
-    setUser(updatedUserData);
-    try {
-      localStorage.setItem('user', JSON.stringify(updatedUserData));
-    } catch (error) {
-      console.error("Error saving updated user to localStorage", error);
+  useEffect(() => {
+    const onAuthExpired = () => {
+      handleLogout();
+      toast.info('Your session expired. Please sign in again.');
+    };
+    window.addEventListener('auth:expired', onAuthExpired);
+    return () => window.removeEventListener('auth:expired', onAuthExpired);
+  }, [handleLogout]);
+
+  const handleLogin = useCallback((userData) => {
+    setUser(userData);
+    localStorage.setItem('user', JSON.stringify(userData));
+    if (userData?.token) {
+      localStorage.setItem('token', userData.token);
     }
-  };
+  }, []);
+
+  const handleUpdateUser = useCallback((updatedUserData) => {
+    setUser((prev) => {
+      const merged = { ...(prev || {}), ...updatedUserData };
+      localStorage.setItem('user', JSON.stringify(merged));
+      return merged;
+    });
+  }, []);
 
   return (
     <UserContext.Provider
@@ -62,4 +65,9 @@ export const UserProvider = ({ children }) => {
   );
 };
 
+UserProvider.propTypes = {
+  children: PropTypes.node.isRequired,
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
 export const useUser = () => useContext(UserContext);

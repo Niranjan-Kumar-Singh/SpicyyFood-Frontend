@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Form, Table, Modal, Spinner } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import api from './api';
 import './styles.css';
 
@@ -7,93 +9,92 @@ const CategoryManagement = () => {
   const [categories, setCategories] = useState([]);
   const [newCategory, setNewCategory] = useState({ name: '', image: null });
   const [editCategory, setEditCategory] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [showModal, setShowModal] = useState(false);
-  const [loading, setLoading] = useState(false); // Loading state for image upload
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     fetchCategories();
   }, []);
 
-  // Fetch all categories
   const fetchCategories = async () => {
-    const res = await api.get('/categories');
-    setCategories(res.data);
+    try {
+      const res = await api.get('/categories');
+      setCategories(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error('Error loading categories:', err);
+      toast.error('Failed to load categories.');
+    }
   };
 
-  // Handle change for input fields
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setNewCategory((prev) => ({ ...prev, [name]: value }));
-  };
-
-  // Handle file change for the image upload
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    setNewCategory((prev) => ({ ...prev, image: file }));
-  };
-
-  // Add a new category
   const handleAddCategory = async () => {
-    if (!newCategory.name || !newCategory.image) return;
+    if (!newCategory.name.trim() || !newCategory.image) {
+      toast.error('Category name and image are required.');
+      return;
+    }
 
     const formData = new FormData();
-    formData.append('name', newCategory.name);
+    formData.append('name', newCategory.name.trim());
     formData.append('image', newCategory.image);
 
-    setLoading(true); // Start loading
+    setLoading(true);
     try {
       await api.post('/categories', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
+      toast.success('Category added!');
       setNewCategory({ name: '', image: null });
       fetchCategories();
       setShowModal(false);
     } catch (error) {
-      console.error("Error adding category:", error);
+      toast.error(error.response?.data?.message || 'Error adding category.');
     } finally {
-      setLoading(false); // Stop loading
+      setLoading(false);
     }
   };
 
-  // Update an existing category
   const handleUpdateCategory = async () => {
-    if (!editCategory || !editCategory.name) return;
+    if (!editCategory || !editCategory.name.trim()) {
+      toast.error('Category name is required.');
+      return;
+    }
 
     const formData = new FormData();
-    formData.append('name', editCategory.name);
-    if (editCategory.image) formData.append('image', editCategory.image);
+    formData.append('name', editCategory.name.trim());
+    if (editCategory.newImage) formData.append('image', editCategory.newImage);
 
-    setLoading(true); // Start loading
+    setLoading(true);
     try {
       await api.put(`/categories/${editCategory._id}`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
+      toast.success('Category updated!');
       setEditCategory(null);
       fetchCategories();
       setShowModal(false);
     } catch (error) {
-      console.error("Error updating category:", error);
+      toast.error(error.response?.data?.message || 'Error updating category.');
     } finally {
-      setLoading(false); // Stop loading
+      setLoading(false);
     }
   };
 
-  // Delete a category
-  const handleDeleteCategory = async (id) => {
-    if (window.confirm('Are you sure you want to delete this category?')) {
-      await api.delete(`/categories/${id}`);
+  const handleDeleteCategory = async () => {
+    if (!deleteTarget) return;
+    try {
+      await api.delete(`/categories/${deleteTarget._id}`);
+      toast.success('Category deleted!');
       fetchCategories();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Cannot delete category.');
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
-  // Open modal for adding or editing
   const openModal = (category = null) => {
     if (category) {
-      setEditCategory(category);
+      setEditCategory({ ...category, newImage: null });
     } else {
       setNewCategory({ name: '', image: null });
     }
@@ -107,103 +108,134 @@ const CategoryManagement = () => {
   };
 
   return (
-    <div className="container mt-5">
-      <h2 className="mb-4">Manage Categories</h2>
-      <Button onClick={() => openModal()} variant="primary" className="mb-3">
-        Add New Category
-      </Button>
+    <div className="admin-shell">
+      <div className="admin-dashboard">
+        <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <h1 className="mb-0">Manage Categories</h1>
+          <div className="d-flex gap-2">
+            <Link to="/admin" className="btn btn-outline-secondary btn-sm">
+              &larr; Dashboard
+            </Link>
+            <Button onClick={() => openModal()} variant="primary" size="sm">
+              Add New Category
+            </Button>
+          </div>
+        </div>
 
-      <Table striped bordered hover>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Image</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {categories.map((category) => (
-            <tr key={category._id}>
-              <td>{category.name}</td>
-              <td>
-                {category.image ? (
-                  <img src={category.image} alt={category.name} width="50" height="50" />
-                ) : (
-                  'No image'
-                )}
-              </td>
-              <td>
-                <Button
-                  variant="warning"
-                  className="me-2"
-                  onClick={() => openModal(category)}
-                >
-                  Edit
-                </Button>
-                <Button variant="danger" onClick={() => handleDeleteCategory(category._id)}>
-                  Delete
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+        <div className="table-container">
+          <Table striped bordered hover responsive>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Items</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categories.map((category) => (
+                <tr key={category._id}>
+                  <td>
+                    {category.image ? (
+                      <img src={category.image} alt={category.name} width={50} height={50} />
+                    ) : (
+                      'No image'
+                    )}
+                  </td>
+                  <td>{category.name}</td>
+                  <td className="tabular-nums">{category.items?.length ?? 0}</td>
+                  <td>
+                    <div className="d-flex justify-content-center gap-2">
+                      <Button variant="warning" size="sm" onClick={() => openModal(category)}>
+                        Edit
+                      </Button>
+                      <Button variant="danger" size="sm" onClick={() => setDeleteTarget(category)}>
+                        Delete
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
 
-      {/* Modal for Adding and Editing */}
-      <Modal show={showModal} onHide={closeModal}>
-        <Modal.Header closeButton>
-          <Modal.Title>{editCategory ? 'Edit Category' : 'Add New Category'}</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Form>
-            <Form.Group controlId="categoryName">
-              <Form.Label>Category Name</Form.Label>
-              <Form.Control
-                type="text"
-                name="name"
-                value={editCategory ? editCategory.name : newCategory.name}
-                onChange={(e) =>
-                  editCategory
-                    ? setEditCategory({ ...editCategory, name: e.target.value })
-                    : handleInputChange(e)
-                }
-                placeholder="Enter category name"
-              />
-            </Form.Group>
+        <Modal show={showModal} onHide={closeModal} centered>
+          <Modal.Header closeButton>
+            <Modal.Title>{editCategory ? 'Edit Category' : 'Add New Category'}</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Form>
+              <Form.Group controlId="categoryName">
+                <Form.Label>Category Name</Form.Label>
+                <Form.Control
+                  type="text"
+                  name="name"
+                  value={editCategory ? editCategory.name : newCategory.name}
+                  onChange={(e) =>
+                    editCategory
+                      ? setEditCategory({ ...editCategory, name: e.target.value })
+                      : setNewCategory((prev) => ({ ...prev, name: e.target.value }))
+                  }
+                  placeholder="Enter category name…"
+                />
+              </Form.Group>
 
-            <Form.Group controlId="categoryImage" className="mt-3">
-              <Form.Label>Category Image</Form.Label>
-              <Form.Control
-                type="file"
-                onChange={(e) =>
-                  editCategory
-                    ? setEditCategory({ ...editCategory, image: e.target.files[0] })
-                    : handleFileChange(e)
-                }
-              />
-            </Form.Group>
-          </Form>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={closeModal}>
-            Close
-          </Button>
-          <Button
-            variant="primary"
-            onClick={editCategory ? handleUpdateCategory : handleAddCategory}
-            disabled={loading} // Disable button while loading
-          >
-            {loading ? (
-              <>
-                <Spinner animation="border" variant="light" size="sm" role="status" className="me-2" />
-                {editCategory ? 'Updating...' : 'Adding...'}
-              </>
-            ) : (
-              editCategory ? 'Update Category' : 'Add Category'
-            )}
-          </Button>
-        </Modal.Footer>
-      </Modal>
+              <Form.Group controlId="categoryImage" className="mt-3">
+                <Form.Label>Category Image</Form.Label>
+                <Form.Control
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) =>
+                    editCategory
+                      ? setEditCategory({ ...editCategory, newImage: e.target.files[0] })
+                      : setNewCategory((prev) => ({ ...prev, image: e.target.files[0] }))
+                  }
+                />
+              </Form.Group>
+            </Form>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={closeModal}>
+              Close
+            </Button>
+            <Button
+              variant="primary"
+              onClick={editCategory ? handleUpdateCategory : handleAddCategory}
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <Spinner animation="border" variant="light" size="sm" className="me-2" />
+                  {editCategory ? 'Updating…' : 'Adding…'}
+                </>
+              ) : editCategory ? (
+                'Update Category'
+              ) : (
+                'Add Category'
+              )}
+            </Button>
+          </Modal.Footer>
+        </Modal>
+
+        <Modal show={Boolean(deleteTarget)} onHide={() => setDeleteTarget(null)} centered>
+          <Modal.Header closeButton>
+            <Modal.Title>Delete Category</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            Delete category <strong>{deleteTarget?.name}</strong>? Categories with active items
+            cannot be deleted.
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setDeleteTarget(null)}>
+              Cancel
+            </Button>
+            <Button variant="danger" onClick={handleDeleteCategory}>
+              Delete
+            </Button>
+          </Modal.Footer>
+        </Modal>
+      </div>
     </div>
   );
 };

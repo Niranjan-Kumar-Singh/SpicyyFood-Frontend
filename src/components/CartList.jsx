@@ -1,108 +1,148 @@
-// src/components/CartList.jsx
-import React from "react";
-import { FaPlus, FaMinus } from "react-icons/fa";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useState } from 'react';
+import PropTypes from 'prop-types';
+import { FaPlus, FaMinus, FaTrashAlt } from 'react-icons/fa';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { updateCartQuantity, removeFromCart } from '../redux/slices/cartSlice';
+import { usePreferences } from '../context/PreferencesContext';
+import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
+import { formatPrice } from '../utils/format';
 
-const CartList = ({ cartItems, refreshCart }) => {
+const CartList = ({ cartItems }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { preferences } = usePreferences();
+  const [busyId, setBusyId] = useState(null);
 
-  const handleIncreaseQuantity = async (itemId, currentQuantity) => {
+  const validItems = cartItems.filter((entry) => Boolean(entry?.item));
+
+  const handleUpdateQuantity = async (itemId, nextQuantity) => {
+    setBusyId(itemId);
     try {
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/api/cart/${itemId}`,
-        { quantity: currentQuantity + 1 },
-        {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-        }
-      );
-      refreshCart();
+      if (nextQuantity <= 0) {
+        await dispatch(removeFromCart(itemId)).unwrap();
+        toast.info('Item removed from cart');
+      } else {
+        await dispatch(updateCartQuantity({ itemId, quantity: nextQuantity })).unwrap();
+      }
     } catch (error) {
-      console.error("Error increasing item quantity:", error);
+      toast.error(typeof error === 'string' ? error : 'Could not update quantity');
+    } finally {
+      setBusyId(null);
     }
   };
 
-  const handleDecreaseQuantity = async (itemId, currentQuantity) => {
-    if (currentQuantity === 1) {
-      handleRemoveItem(itemId);
-      return;
-    }
+  const handleRemoveItem = async (itemId, name) => {
+    setBusyId(itemId);
     try {
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/api/cart/${itemId}`,
-        { quantity: currentQuantity - 1 },
-        {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-        }
-      );
-      refreshCart();
+      await dispatch(removeFromCart(itemId)).unwrap();
+      toast.info(`${name} removed from cart`);
     } catch (error) {
-      console.error("Error decreasing item quantity:", error);
+      toast.error(typeof error === 'string' ? error : 'Could not remove item');
+    } finally {
+      setBusyId(null);
     }
   };
 
-  const handleRemoveItem = async (itemId) => {
-    try {
-      await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/api/cart/${itemId}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
-      refreshCart();
-    } catch (error) {
-      console.error("Error removing item from cart:", error);
-    }
-  };
-
-  const calculateTotalAmount = () => {
-    return cartItems
-      .reduce((total, item) => total + item.item.price * item.quantity, 0)
-      .toFixed(2);
-  };
-
-  const handleCheckout = () => {
-    navigate("/checkout");
-  };
+  const totalAmount = validItems.reduce(
+    (total, entry) => total + entry.item.price * entry.quantity,
+    0
+  );
 
   return (
     <>
       <div className="cart-items">
-        {cartItems.map((item, index) => (
-          <div key={`${item.item._id}-${index}`} className="cart-item-card">
-            <img src={item.item.image} alt={item.item.name} className="cart-item-img" />
-            <div className="cart-item-details">
-              <h2>{item.item.name}</h2>
-              <p className="price">₹{item.item.price} per unit</p>
-              <p className="total-item-price">
-                Total: ₹{(item.item.price * item.quantity).toFixed(2)}
-              </p>
+        {validItems.map((entry) => {
+          const { item, quantity } = entry;
+          const isBusy = busyId === item._id;
 
-              <div className="quantity-control">
-                <button onClick={() => handleDecreaseQuantity(item.item._id, item.quantity)}>
-                  <FaMinus aria-hidden="true" />
-                  <span className="quantity-fallback">−</span>
-                </button>
-                <span>{item.quantity}</span>
-                <button onClick={() => handleIncreaseQuantity(item.item._id, item.quantity)}>
-                  <FaPlus aria-hidden="true" />
-                  <span className="quantity-fallback">+</span>
+          return (
+            <div key={item._id} className="cart-item-card">
+              <img
+                src={resolveImageUrl(item.image)}
+                alt={item.name}
+                width={300}
+                height={190}
+                className="cart-item-img"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = FALLBACK_DISH_IMAGE;
+                }}
+              />
+              <div className="cart-item-details">
+                <h2>{item.name}</h2>
+                <p className="price tabular-nums">
+                  {formatPrice(item.price, preferences.currency)} each
+                </p>
+                <p className="total-item-price tabular-nums">
+                  Subtotal: {formatPrice(item.price * quantity, preferences.currency)}
+                </p>
+
+                <div className="quantity-control">
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => handleUpdateQuantity(item._id, quantity - 1)}
+                    aria-label={`Decrease quantity of ${item.name}`}
+                  >
+                    <FaMinus aria-hidden="true" />
+                  </button>
+                  <span className="quantity-value tabular-nums">{quantity}</span>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => handleUpdateQuantity(item._id, quantity + 1)}
+                    aria-label={`Increase quantity of ${item.name}`}
+                  >
+                    <FaPlus aria-hidden="true" />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  className="remove-btn"
+                  onClick={() => handleRemoveItem(item._id, item.name)}
+                >
+                  <FaTrashAlt aria-hidden="true" />
+                  <span>Remove</span>
                 </button>
               </div>
-
-              <button className="remove-btn" onClick={() => handleRemoveItem(item.item._id)}>
-                Remove
-              </button>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="total-section">
-        <h3>Total Amount: ₹{calculateTotalAmount()}</h3>
-        <button className="checkout-btn" onClick={handleCheckout}>
+        <div>
+          <span className="total-label">Order Subtotal</span>
+          <h3 className="tabular-nums">{formatPrice(totalAmount, preferences.currency)}</h3>
+        </div>
+        <button
+          type="button"
+          className="checkout-btn"
+          onClick={() => navigate('/checkout')}
+        >
           Proceed to Checkout
         </button>
       </div>
     </>
   );
+};
+
+CartList.propTypes = {
+  cartItems: PropTypes.arrayOf(
+    PropTypes.shape({
+      item: PropTypes.shape({
+        _id: PropTypes.string,
+        name: PropTypes.string,
+        price: PropTypes.number,
+        image: PropTypes.string,
+      }),
+      quantity: PropTypes.number,
+    })
+  ).isRequired,
 };
 
 export default CartList;

@@ -1,14 +1,31 @@
-/* LoginPage.css */
+.auth-page-wrapper {
+  padding: 20px 16px 40px;
+  display: flex;
+  justify-content: center;
+}
 
 .login-container {
-  max-width: 450px;
-  margin: 110px auto 60px;
-  padding: 36px 28px 34px;
-  border: 1px solid #e6e6e6;
-  border-radius: 6px;
-  background-color: #ffffff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  max-width: 440px;
+  padding: 32px 28px;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-xl);
+  background-color: var(--sf-surface);
+  box-shadow: var(--sf-shadow-md);
+}
+
+.login-container h1 {
+  font-size: 1.85rem;
+  font-weight: 800;
+  margin-bottom: 6px;
   text-align: center;
+}
+
+.auth-subtitle {
+  text-align: center;
+  font-size: 0.94rem;
+  color: var(--sf-text-muted);
+  margin-bottom: 24px;
 }
 
 .login-form .form-group {
@@ -17,127 +34,109 @@
 }
 
 .login-form label {
-  font-weight: bold;
+  font-weight: 600;
+  font-size: 0.9rem;
   display: block;
   margin-bottom: 6px;
+  color: var(--sf-text-secondary);
 }
 
-.login-form input {
+.login-form input[type='text'],
+.login-form input[type='email'],
+.login-form input[type='tel'],
+.login-form input[type='password'] {
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 5px;
-  border: 1px solid #dcdcdc;
-  font-size: 1rem;
-  background-color: #ffffff;
-  color: #111827;
-}
-
-.password-container {
-  position: relative;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--sf-radius-sm);
+  border: 1px solid var(--sf-border-strong);
+  font-size: 0.98rem;
+  background-color: var(--sf-surface);
+  color: var(--sf-text);
 }
 
 .password-input-wrapper {
+  position: relative;
   display: flex;
   align-items: center;
-  position: relative;
 }
 
 .password-input-wrapper input {
-  width: 100%;
-  padding-right: 12px;
+  padding-right: 46px !important;
 }
 
 .password-toggle {
   position: absolute;
   right: 4px;
-  top: 0;
-  bottom: 0;
-  cursor: pointer;
-  color: #555;
-  font-size: 1.2rem;
-  display: flex;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: var(--sf-text-muted);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
+  border-radius: var(--sf-radius-sm);
+}
+
+.password-toggle:hover {
+  color: var(--sf-accent-text);
 }
 
 .login-button {
   width: 100%;
-  padding: 11px;
-  background-color: #4CAF50;
-  color: white;
+  min-height: 46px;
+  padding: 10px 16px;
+  background-color: var(--sf-accent);
+  color: var(--sf-on-accent);
   border: none;
-  border-radius: 5px;
+  border-radius: var(--sf-radius-sm);
   cursor: pointer;
-  font-weight: bold;
+  font-weight: 700;
   font-size: 1rem;
-  transition: background-color 0.3s ease;
-  margin-top: 4px;
-  transform: none;
+  margin-top: 6px;
+  transition: background-color 0.16s ease;
 }
 
-.login-button:hover {
-  background-color: #45a049;
-  transform: none;
+.login-button:hover:not(:disabled) {
+  background-color: var(--sf-accent-hover);
 }
 
 .login-button:disabled {
-  background-color: #ccc;
+  opacity: 0.65;
   cursor: not-allowed;
 }
 
 .register-link {
-  margin-top: 20px;
-  font-size: 0.95rem;
+  margin: 20px 0 0;
+  text-align: center;
+  font-size: 0.94rem;
+  color: var(--sf-text-muted);
 }
 
 .register-link a {
-  color: #4CAF50;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.register-link a:hover {
-  text-decoration: underline;
+  color: var(--sf-accent-text);
+  font-weight: 700;
 }
 
 .checkbox-group {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 18px;
 }
 
-.checkbox-group input[type="checkbox"] {
-  width: auto;
-  height: 14px;
+.checkbox-group input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sf-accent);
   cursor: pointer;
-  margin: 0;
-}
-
-.checkbox-group #adminCheckbox {
-  appearance: none !important;
-  width: 14px !important;
-  height: 14px !important;
-  border: 1px solid #7a7a7a !important;
-  border-radius: 3px !important;
-  background-color: #ffffff !important;
-  display: inline-grid !important;
-  place-items: center !important;
-  align-self: center;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-}
-
-.checkbox-group #adminCheckbox:checked::after {
-  content: "\2713";
-  font-size: 12px;
-  line-height: 1;
-  color: #111827;
 }
 
 .checkbox-group label {
   margin: 0;
-  font-weight: normal;
+  font-weight: 500;
   cursor: pointer;
-  line-height: 1.2;
 }

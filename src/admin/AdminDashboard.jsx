@@ -1,19 +1,126 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Row, Col, Card, Spinner } from 'react-bootstrap';
+import {
+  FaClipboardList,
+  FaRupeeSign,
+  FaUtensils,
+  FaUsers,
+  FaLayerGroup,
+  FaClock,
+} from 'react-icons/fa';
+import apiClient from './api';
+import { formatPrice } from '../utils/format';
+import { usePreferences } from '../context/PreferencesContext';
 import './styles.css';
 
 const AdminDashboard = () => {
-    return (
-        <div className="admin-dashboard container mt-4 pt-2">
-            <h2>Admin Dashboard</h2>
-            <div className="list-group mt-3">
-                <Link to="/admin/users" className="list-group-item list-group-item-action">Manage Users</Link>
-                <Link to="/admin/orders" className="list-group-item list-group-item-action">Manage Orders</Link>
-                <Link to="/admin/items" className="list-group-item list-group-item-action">Manage Items</Link>
-                <Link to="/admin/categories" className="list-group-item list-group-item-action">Manage Categories</Link>
-            </div>
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { preferences } = usePreferences();
+
+  useEffect(() => {
+    apiClient
+      .get('/orders/stats')
+      .then((res) => setStats(res.data))
+      .catch(() => setStats(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div className="admin-shell">
+      <div className="admin-dashboard">
+        <div className="d-flex flex-wrap justify-content-between align-items-center mb-4">
+          <div>
+            <h1>Admin Dashboard</h1>
+            <p className="text-muted mb-0">
+              Monitor orders, revenue, menu catalog, and customer accounts.
+            </p>
+          </div>
         </div>
-    );
+
+        {loading ? (
+          <div className="text-center py-4">
+            <Spinner animation="border" variant="primary" role="status" />
+          </div>
+        ) : stats ? (
+          <Row className="g-3 mb-4">
+            <Col sm={6} lg={3}>
+              <Card className="admin-kpi-card">
+                <div className="admin-kpi-icon">
+                  <FaClipboardList aria-hidden="true" />
+                </div>
+                <div className="admin-kpi-label">Total Orders</div>
+                <div className="admin-kpi-value tabular-nums">{stats.totalOrders}</div>
+              </Card>
+            </Col>
+            <Col sm={6} lg={3}>
+              <Card className="admin-kpi-card">
+                <div className="admin-kpi-icon warning">
+                  <FaClock aria-hidden="true" />
+                </div>
+                <div className="admin-kpi-label">Active Orders</div>
+                <div className="admin-kpi-value tabular-nums">{stats.pendingOrders}</div>
+              </Card>
+            </Col>
+            <Col sm={6} lg={3}>
+              <Card className="admin-kpi-card">
+                <div className="admin-kpi-icon success">
+                  <FaRupeeSign aria-hidden="true" />
+                </div>
+                <div className="admin-kpi-label">Total Revenue</div>
+                <div className="admin-kpi-value tabular-nums">
+                  {formatPrice(stats.totalRevenue, preferences.currency)}
+                </div>
+              </Card>
+            </Col>
+            <Col sm={6} lg={3}>
+              <Card className="admin-kpi-card">
+                <div className="admin-kpi-icon info">
+                  <FaUtensils aria-hidden="true" />
+                </div>
+                <div className="admin-kpi-label">Menu Items / Users</div>
+                <div className="admin-kpi-value tabular-nums">
+                  {stats.totalItems} / {stats.totalUsers}
+                </div>
+              </Card>
+            </Col>
+          </Row>
+        ) : null}
+
+        <Row className="g-3">
+          <Col sm={6} lg={3}>
+            <Link to="/admin/orders" className="admin-nav-card">
+              <FaClipboardList className="fs-3 mb-2" aria-hidden="true" />
+              <h3>Manage Orders</h3>
+              <p>Review incoming orders and update kitchen statuses.</p>
+            </Link>
+          </Col>
+          <Col sm={6} lg={3}>
+            <Link to="/admin/items" className="admin-nav-card">
+              <FaUtensils className="fs-3 mb-2" aria-hidden="true" />
+              <h3>Manage Items</h3>
+              <p>Add dishes, pricing, veg tags, and specials.</p>
+            </Link>
+          </Col>
+          <Col sm={6} lg={3}>
+            <Link to="/admin/categories" className="admin-nav-card">
+              <FaLayerGroup className="fs-3 mb-2" aria-hidden="true" />
+              <h3>Manage Categories</h3>
+              <p>Organize menu categories and cover imagery.</p>
+            </Link>
+          </Col>
+          <Col sm={6} lg={3}>
+            <Link to="/admin/users" className="admin-nav-card">
+              <FaUsers className="fs-3 mb-2" aria-hidden="true" />
+              <h3>Manage Users</h3>
+              <p>Inspect accounts and toggle admin access.</p>
+            </Link>
+          </Col>
+        </Row>
+      </div>
+    </div>
+  );
 };
 
 export default AdminDashboard;

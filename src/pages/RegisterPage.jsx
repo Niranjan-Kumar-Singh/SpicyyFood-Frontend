@@ -1,25 +1,24 @@
-import React, { useState } from "react";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import "../styles/LoginPage.css"; // Reusing login styles
-import { useUser } from "../context/UserContext";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import apiClient from '../api/client';
+import { useUser } from '../context/UserContext';
+import '../styles/LoginPage.css';
 
 const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
-    adminCode: "",
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    adminCode: '',
   });
   const [registerAsAdmin, setRegisterAsAdmin] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const { setUser } = useUser();
+  const { handleLogin } = useUser();
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -31,142 +30,148 @@ const RegisterPage = () => {
 
     const { name, email, phone, password, adminCode } = formData;
 
-    if (!name || !email || !phone || !password) {
-      toast.error("Please fill in all required fields.");
+    if (!name.trim() || !email.trim() || !phone.trim() || !password) {
+      toast.error('Please fill in all required fields.');
       setLoading(false);
       return;
     }
 
-    // Optional admin code validation
-    let isAdmin = false;
-    if (registerAsAdmin) {
-      if (!adminCode) {
-        toast.error("Please enter the admin code.");
-        setLoading(false);
-        return;
-      }
-
-      if (adminCode !== "admin2025") {
-        toast.error("Invalid admin code.");
-        setLoading(false);
-        return;
-      }
-
-      isAdmin = true;
+    if (registerAsAdmin && !adminCode.trim()) {
+      toast.error('Please enter the admin invite code.');
+      setLoading(false);
+      return;
     }
 
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/api/auth/register`, {
-        name,
-        email,
-        phone,
+      const res = await apiClient.post('/auth/register', {
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
         password,
-        isAdmin,
+        isAdmin: registerAsAdmin,
+        adminCode: registerAsAdmin ? adminCode.trim() : undefined,
       });
 
-      const { token, name: userName, isAdmin: resIsAdmin } = res.data;
-      localStorage.setItem("token", token);
-      setUser({ name: userName, isAdmin: resIsAdmin, token });
+      handleLogin(res.data);
 
       toast.success(
-        resIsAdmin ? "Admin account created!" : "Account created successfully!"
+        res.data.isAdmin ? 'Admin account created!' : 'Account created successfully!'
       );
-      navigate(resIsAdmin ? "/admin" : "/");
+      navigate(res.data.isAdmin ? '/admin' : '/');
     } catch (error) {
-      toast.error(error.response?.data?.message || "Registration failed.");
-      console.error("Registration error:", error.response || error);
+      toast.error(error.response?.data?.message || 'Registration failed.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="login-container">
-      <h2>Create Account</h2>
-      <form onSubmit={handleRegister} className="login-form">
-        <div className="form-group">
-          <label>Name:</label>
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Email:</label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Phone:</label>
-          <input
-            type="tel"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group password-container">
-          <label>Password:</label>
-          <div className="password-input-wrapper">
+    <div className="auth-page-wrapper">
+      <div className="login-container">
+        <h1>Create Account</h1>
+        <p className="auth-subtitle">Join SpicyyFood for faster checkout &amp; order tracking</p>
+        <form onSubmit={handleRegister} className="login-form">
+          <div className="form-group">
+            <label htmlFor="regName">Full Name</label>
             <input
-              type={showPassword ? "text" : "password"}
-              name="password"
-              value={formData.password}
+              id="regName"
+              type="text"
+              name="name"
+              autoComplete="name"
+              placeholder="Aarav Singh…"
+              value={formData.name}
               onChange={handleChange}
               required
             />
-            <span
-              className="password-toggle"
-              onClick={() => setShowPassword(!showPassword)}
-            >
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </span>
           </div>
-        </div>
 
-        <div className="form-group checkbox-group">
-          <input
-            type="checkbox"
-            id="adminCheckbox"
-            checked={registerAsAdmin}
-            onChange={() => setRegisterAsAdmin(!registerAsAdmin)}
-          />
-          <label htmlFor="adminCheckbox">Register as Admin</label>
-        </div>
-
-        {registerAsAdmin && (
           <div className="form-group">
-            <label>Admin Code:</label>
+            <label htmlFor="regEmail">Email</label>
             <input
-              type="text"
-              name="adminCode"
-              value={formData.adminCode}
+              id="regEmail"
+              type="email"
+              name="email"
+              autoComplete="email"
+              spellCheck={false}
+              placeholder="you@example.com…"
+              value={formData.email}
               onChange={handleChange}
-              placeholder="Enter secret code"
+              required
             />
           </div>
-        )}
 
-        <button type="submit" className="login-button" disabled={loading}>
-          {loading ? "Creating Account..." : "Register"}
-        </button>
-      </form>
-      <ToastContainer />
-      <p className="register-link">
-        Already have an account? <a href="/login">Login</a>
-      </p>
+          <div className="form-group">
+            <label htmlFor="regPhone">Phone</label>
+            <input
+              id="regPhone"
+              type="tel"
+              name="phone"
+              autoComplete="tel"
+              inputMode="tel"
+              placeholder="9876543210…"
+              value={formData.phone}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-group password-container">
+            <label htmlFor="regPassword">Password</label>
+            <div className="password-input-wrapper">
+              <input
+                id="regPassword"
+                type={showPassword ? 'text' : 'password'}
+                name="password"
+                autoComplete="new-password"
+                placeholder="At least 6 characters…"
+                value={formData.password}
+                onChange={handleChange}
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="form-group checkbox-group">
+            <input
+              type="checkbox"
+              id="adminCheckbox"
+              checked={registerAsAdmin}
+              onChange={() => setRegisterAsAdmin((v) => !v)}
+            />
+            <label htmlFor="adminCheckbox">Register as Admin</label>
+          </div>
+
+          {registerAsAdmin && (
+            <div className="form-group">
+              <label htmlFor="adminCode">Admin Invite Code</label>
+              <input
+                id="adminCode"
+                type="password"
+                name="adminCode"
+                autoComplete="off"
+                value={formData.adminCode}
+                onChange={handleChange}
+                placeholder="Enter server admin code…"
+              />
+            </div>
+          )}
+
+          <button type="submit" className="login-button" disabled={loading}>
+            {loading ? 'Creating Account…' : 'Create Account'}
+          </button>
+        </form>
+        <p className="register-link">
+          Already have an account? <Link to="/login">Sign In</Link>
+        </p>
+      </div>
     </div>
   );
 };

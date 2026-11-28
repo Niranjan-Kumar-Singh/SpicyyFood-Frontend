@@ -1,55 +1,50 @@
-import React, { useContext, useEffect, useState } from 'react';
-import { Button, Form, Spinner, InputGroup } from 'react-bootstrap';
+import { useContext, useEffect, useState } from 'react';
+import { Button, Form, Spinner, InputGroup, Modal } from 'react-bootstrap';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { UserContext } from '../context/UserContext';
-import axios from 'axios';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import apiClient from '../api/client';
+import { UserContext } from '../context/UserContext';
+import { resetCart } from '../redux/slices/cartSlice';
 import '../styles/Account.css';
 
 const Account = () => {
-  const [userData, setUserData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-  });
-  const [passwordData, setPasswordData] = useState({
-    currentPassword: '',
-    newPassword: '',
-  });
+  const [userData, setUserData] = useState({ name: '', email: '', phone: '' });
+  const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassword: '' });
   const [loading, setLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
-  const { handleUpdateUser } = useContext(UserContext);
 
-  const getTokenConfig = () => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      toast.error("Authorization token missing. Please log in again.");
-      return null;
-    }
-    return {
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    };
-  };
-
-  const fetchUserProfile = async () => {
-    const config = getTokenConfig();
-    if (!config) return;
-    try {
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/api/users/profile`, config);
-      setUserData(res.data);
-    } catch (error) {
-      const message = error.response?.status === 401 ? 'Session expired. Please log in again.' : 'Failed to fetch user profile.';
-      toast.error(message);
-    }
-  };
+  const { handleUpdateUser, handleLogout } = useContext(UserContext);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    fetchUserProfile();
+    let active = true;
+    const fetchProfile = async () => {
+      try {
+        const res = await apiClient.get('/users/profile');
+        if (active) {
+          setUserData({
+            name: res.data.name || '',
+            email: res.data.email || '',
+            phone: res.data.phone || '',
+          });
+        }
+      } catch (error) {
+        if (error.response?.status !== 401) {
+          toast.error('Failed to fetch user profile.');
+        }
+      }
+    };
+    fetchProfile();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleChange = (e) => {
@@ -62,14 +57,16 @@ const Account = () => {
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
-    const config = getTokenConfig();
-    if (!config) return;
     setLoading(true);
     try {
-      const res = await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/users/profile`, userData, config);
+      const res = await apiClient.put('/users/profile', userData);
       toast.success('Profile updated successfully!');
       handleUpdateUser(res.data);
-      setUserData(res.data);
+      setUserData({
+        name: res.data.name || '',
+        email: res.data.email || '',
+        phone: res.data.phone || '',
+      });
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to update profile.');
     } finally {
@@ -83,17 +80,13 @@ const Account = () => {
       toast.error('Both current and new passwords are required.');
       return;
     }
-    const config = getTokenConfig();
-    if (!config) return;
     setPasswordLoading(true);
     try {
-      const res = await axios.put(`${import.meta.env.VITE_API_BASE_URL}/api/users/profile/change-password`, passwordData, config);
-      if (res.status === 200 && res.data.message === "Password updated successfully") {
-        toast.success('Password updated successfully');
-        setPasswordData({ currentPassword: '', newPassword: '' });
+      const res = await apiClient.put('/users/profile/change-password', passwordData);
+      toast.success(res.data?.message || 'Password updated successfully');
+      setPasswordData({ currentPassword: '', newPassword: '' });
+      if (res.data?.token) {
         localStorage.setItem('token', res.data.token);
-      } else {
-        toast.error(res.data.message || 'Failed to update password');
       }
     } catch (error) {
       toast.error(error.response?.data?.message || 'Error updating password.');
@@ -102,53 +95,148 @@ const Account = () => {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    setDeleteLoading(true);
+    try {
+      await apiClient.delete('/users/profile/delete');
+      handleLogout();
+      dispatch(resetCart());
+      setShowDeleteModal(false);
+      toast.info('Your account has been deleted.');
+      navigate('/');
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not delete account.');
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
   return (
     <div className="account-page-wrapper">
       <div className="account-page">
-        <h2>Account Details</h2>
-        <Form onSubmit={handleUpdateProfile}>
+        <h1>Account Details</h1>
+        <Form onSubmit={handleUpdateProfile} className="text-start">
           <Form.Group controlId="userName" className="mb-3">
-            <Form.Label>Name</Form.Label>
-            <Form.Control type="text" name="name" value={userData.name} onChange={handleChange} required />
+            <Form.Label>Full Name</Form.Label>
+            <Form.Control
+              type="text"
+              name="name"
+              autoComplete="name"
+              value={userData.name}
+              onChange={handleChange}
+              required
+            />
           </Form.Group>
           <Form.Group controlId="userEmail" className="mb-3">
             <Form.Label>Email</Form.Label>
-            <Form.Control type="email" name="email" value={userData.email} onChange={handleChange} required />
+            <Form.Control
+              type="email"
+              name="email"
+              autoComplete="email"
+              spellCheck={false}
+              value={userData.email}
+              onChange={handleChange}
+              required
+            />
           </Form.Group>
           <Form.Group controlId="userPhone" className="mb-3">
             <Form.Label>Phone</Form.Label>
-            <Form.Control type="tel" name="phone" value={userData.phone} onChange={handleChange} />
+            <Form.Control
+              type="tel"
+              name="phone"
+              autoComplete="tel"
+              value={userData.phone}
+              onChange={handleChange}
+            />
           </Form.Group>
           <Button variant="primary" type="submit" disabled={loading}>
-            {loading ? <Spinner animation="border" size="sm" /> : 'Update Profile'}
+            {loading ? <Spinner animation="border" size="sm" /> : 'Save Profile'}
           </Button>
         </Form>
-        <hr />
-        <h3>Change Password</h3>
-        <Form onSubmit={handleChangePassword}>
+
+        <hr className="my-4" />
+
+        <h2 className="h4 text-start mb-3">Change Password</h2>
+        <Form onSubmit={handleChangePassword} className="text-start">
           <Form.Group controlId="currentPassword" className="mb-3">
             <Form.Label>Current Password</Form.Label>
             <InputGroup>
-              <Form.Control type={showCurrentPassword ? 'text' : 'password'} name="currentPassword" value={passwordData.currentPassword} onChange={handlePasswordChange} required />
-              <Button variant="outline-secondary" onClick={() => setShowCurrentPassword(!showCurrentPassword)}>
-                {showCurrentPassword ? <FaEyeSlash /> : <FaEye />}
+              <Form.Control
+                type={showCurrentPassword ? 'text' : 'password'}
+                name="currentPassword"
+                autoComplete="current-password"
+                value={passwordData.currentPassword}
+                onChange={handlePasswordChange}
+                required
+              />
+              <Button
+                type="button"
+                variant="outline-secondary"
+                aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
+                onClick={() => setShowCurrentPassword((v) => !v)}
+              >
+                {showCurrentPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
               </Button>
             </InputGroup>
           </Form.Group>
           <Form.Group controlId="newPassword" className="mb-3">
             <Form.Label>New Password</Form.Label>
             <InputGroup>
-              <Form.Control type={showNewPassword ? 'text' : 'password'} name="newPassword" value={passwordData.newPassword} onChange={handlePasswordChange} required />
-              <Button variant="outline-secondary" onClick={() => setShowNewPassword(!showNewPassword)}>
-                {showNewPassword ? <FaEyeSlash /> : <FaEye />}
+              <Form.Control
+                type={showNewPassword ? 'text' : 'password'}
+                name="newPassword"
+                autoComplete="new-password"
+                value={passwordData.newPassword}
+                onChange={handlePasswordChange}
+                required
+              />
+              <Button
+                type="button"
+                variant="outline-secondary"
+                aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                onClick={() => setShowNewPassword((v) => !v)}
+              >
+                {showNewPassword ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
               </Button>
             </InputGroup>
+            <Form.Text className="text-muted">
+              At least 8 characters with uppercase, lowercase, number, and symbol.
+            </Form.Text>
           </Form.Group>
           <Button variant="primary" type="submit" disabled={passwordLoading}>
-            {passwordLoading ? <Spinner animation="border" size="sm" /> : 'Change Password'}
+            {passwordLoading ? <Spinner animation="border" size="sm" /> : 'Update Password'}
           </Button>
         </Form>
+
+        <hr className="my-4" />
+
+        <div className="danger-zone text-start">
+          <h2 className="h5 text-danger">Danger Zone</h2>
+          <p className="small text-muted mb-2">
+            Permanently remove your account and clear your saved cart.
+          </p>
+          <Button variant="outline-danger" size="sm" onClick={() => setShowDeleteModal(true)}>
+            Delete Account
+          </Button>
+        </div>
       </div>
+
+      <Modal show={showDeleteModal} onHide={() => setShowDeleteModal(false)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Delete Account</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          Are you sure you want to permanently delete your account? This action cannot be undone.
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowDeleteModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={handleDeleteAccount} disabled={deleteLoading}>
+            {deleteLoading ? 'Deleting…' : 'Delete Permanently'}
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };

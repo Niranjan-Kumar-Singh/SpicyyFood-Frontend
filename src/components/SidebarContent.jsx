@@ -1,114 +1,141 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import PropTypes from 'prop-types';
 import { Nav } from 'react-bootstrap';
 import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { toast } from 'react-toastify';
 import {
-  FaShoppingCart, FaUserAlt, FaListAlt, FaInfoCircle, FaEnvelope,
-  FaHandsHelping, FaFileAlt, FaSignOutAlt, FaCreditCard, FaCog, FaHeart
+  FaShoppingCart,
+  FaUserAlt,
+  FaListAlt,
+  FaInfoCircle,
+  FaEnvelope,
+  FaHandsHelping,
+  FaFileAlt,
+  FaSignOutAlt,
+  FaSignInAlt,
+  FaCreditCard,
+  FaCog,
+  FaHeart,
+  FaClipboardList,
+  FaShieldAlt,
+  FaUtensils,
+  FaUsers,
 } from 'react-icons/fa';
 import LogoutModal from './LogOut';
 import { useUser } from '../context/UserContext';
-import { useCart } from '../context/CartContext'; // ✅ Import cart context
+import { resetCart } from '../redux/slices/cartSlice';
 
-function SidebarContent({ handleClose, isLoggedIn, onLogout, isAdmin }) {
+function SidebarContent({ handleClose, isLoggedIn, isAdmin }) {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const { handleLogout } = useUser();
-  const { clearCart } = useCart(); // ✅ Get clearCart function
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const handleLogoutClick = () => {
-    setShowLogoutModal(true);
-  };
-
-  const handleCloseModal = () => {
-    setShowLogoutModal(false);
-  };
-
   const handleConfirmLogout = () => {
-    handleLogout();      // Clear user session
-    clearCart();         // ✅ Clear cart items from context
+    handleLogout();
+    dispatch(resetCart());
     setShowLogoutModal(false);
     handleClose();
+    toast.success('Logged out successfully.');
     navigate('/');
   };
 
   return (
     <>
       <Nav className="flex-column sidebar-nav">
-        <div className="sidebar-section-label">Account</div>
+        <div className="sidebar-section-label">Menu & Orders</div>
         <Nav.Link as={Link} to="/#categories" onClick={handleClose} className="nav-item">
-          <FaListAlt className="me-2" /> All Categories
+          <FaListAlt aria-hidden="true" /> <span>All Categories</span>
         </Nav.Link>
         <Nav.Link as={Link} to="/orders" onClick={handleClose} className="nav-item">
-          <FaShoppingCart className="me-2" /> My Orders
+          <FaClipboardList aria-hidden="true" /> <span>My Orders</span>
         </Nav.Link>
         <Nav.Link as={Link} to="/cart" onClick={handleClose} className="nav-item">
-          <FaShoppingCart className="me-2" /> My Cart
+          <FaShoppingCart aria-hidden="true" /> <span>My Cart</span>
         </Nav.Link>
         <Nav.Link as={Link} to="/account" onClick={handleClose} className="nav-item">
-          <FaUserAlt className="me-2" /> My Account
+          <FaUserAlt aria-hidden="true" /> <span>My Account</span>
         </Nav.Link>
 
         {isAdmin && (
           <>
-            <div className="sidebar-divider"></div>
-            <Nav.Link as={Link} to="/manage-orders" onClick={handleClose} className="nav-item">
-              <FaShoppingCart className="me-2" /> Manage Orders
+            <div className="sidebar-divider" />
+            <div className="sidebar-section-label">Admin Panel</div>
+            <Nav.Link as={Link} to="/admin" onClick={handleClose} className="nav-item">
+              <FaShieldAlt aria-hidden="true" /> <span>Dashboard</span>
             </Nav.Link>
-            <Nav.Link as={Link} to="/manage-users" onClick={handleClose} className="nav-item">
-              <FaUserAlt className="me-2" /> Manage Users
+            <Nav.Link as={Link} to="/admin/orders" onClick={handleClose} className="nav-item">
+              <FaClipboardList aria-hidden="true" /> <span>Manage Orders</span>
+            </Nav.Link>
+            <Nav.Link as={Link} to="/admin/items" onClick={handleClose} className="nav-item">
+              <FaUtensils aria-hidden="true" /> <span>Manage Menu Items</span>
+            </Nav.Link>
+            <Nav.Link as={Link} to="/admin/categories" onClick={handleClose} className="nav-item">
+              <FaListAlt aria-hidden="true" /> <span>Manage Categories</span>
+            </Nav.Link>
+            <Nav.Link as={Link} to="/admin/users" onClick={handleClose} className="nav-item">
+              <FaUsers aria-hidden="true" /> <span>Manage Users</span>
             </Nav.Link>
           </>
         )}
 
-        <div className="sidebar-divider"></div>
+        <div className="sidebar-divider" />
         <div className="sidebar-section-label">Personal</div>
-
         <Nav.Link as={Link} to="/favorites" onClick={handleClose} className="nav-item">
-          <FaHeart className="me-2" /> My Favorites
+          <FaHeart aria-hidden="true" /> <span>My Favorites</span>
         </Nav.Link>
         <Nav.Link as={Link} to="/payment" onClick={handleClose} className="nav-item">
-          <FaCreditCard className="me-2" /> Payment Methods
+          <FaCreditCard aria-hidden="true" /> <span>Payment Methods</span>
         </Nav.Link>
         <Nav.Link as={Link} to="/settings" onClick={handleClose} className="nav-item">
-          <FaCog className="me-2" /> Settings
+          <FaCog aria-hidden="true" /> <span>Settings</span>
         </Nav.Link>
 
-        <div className="sidebar-divider"></div>
+        <div className="sidebar-divider" />
         <div className="sidebar-section-label">Support</div>
-
         <Nav.Link as={Link} to="/about" onClick={handleClose} className="nav-item">
-          <FaInfoCircle className="me-2" /> About
+          <FaInfoCircle aria-hidden="true" /> <span>About Us</span>
         </Nav.Link>
         <Nav.Link as={Link} to="/contact" onClick={handleClose} className="nav-item">
-          <FaEnvelope className="me-2" /> Contact
+          <FaEnvelope aria-hidden="true" /> <span>Contact</span>
         </Nav.Link>
         <Nav.Link as={Link} to="/help" onClick={handleClose} className="nav-item">
-          <FaHandsHelping className="me-2" /> Help Center
+          <FaHandsHelping aria-hidden="true" /> <span>Help Center</span>
         </Nav.Link>
         <Nav.Link as={Link} to="/legal" onClick={handleClose} className="nav-item">
-          <FaFileAlt className="me-2" /> Legal
+          <FaFileAlt aria-hidden="true" /> <span>Legal</span>
         </Nav.Link>
 
+        <div className="sidebar-divider" />
         {isLoggedIn ? (
-          <Nav.Link onClick={handleLogoutClick} className="nav-item logout-link">
-            <FaSignOutAlt className="me-2" /> Logout
-          </Nav.Link>
+          <button
+            type="button"
+            onClick={() => setShowLogoutModal(true)}
+            className="nav-item logout-link border-0 w-100 text-start"
+          >
+            <FaSignOutAlt aria-hidden="true" /> <span>Logout</span>
+          </button>
         ) : (
           <Nav.Link as={Link} to="/login" onClick={handleClose} className="nav-item">
-            <FaSignOutAlt className="me-2" /> Login
+            <FaSignInAlt aria-hidden="true" /> <span>Login / Sign Up</span>
           </Nav.Link>
         )}
       </Nav>
 
-      {showLogoutModal && (
-        <LogoutModal
-          show={showLogoutModal}
-          handleClose={handleCloseModal}
-          handleConfirm={handleConfirmLogout}
-        />
-      )}
+      <LogoutModal
+        show={showLogoutModal}
+        handleClose={() => setShowLogoutModal(false)}
+        handleConfirm={handleConfirmLogout}
+      />
     </>
   );
 }
+
+SidebarContent.propTypes = {
+  handleClose: PropTypes.func.isRequired,
+  isLoggedIn: PropTypes.bool.isRequired,
+  isAdmin: PropTypes.bool,
+};
 
 export default SidebarContent;

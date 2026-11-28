@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { fetchCart } from "../redux/slices/cartSlice";
+import { useState, useEffect, useRef } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchCart, resetCart } from '../redux/slices/cartSlice';
 import {
   FaBars,
   FaTimes,
@@ -10,120 +10,109 @@ import {
   FaShoppingCart,
   FaSearch,
   FaCheckCircle,
-  FaExclamationCircle,
+  FaFire,
   FaHeart,
   FaCog,
-  FaFire,
-} from "react-icons/fa";
+  FaMoon,
+  FaSun,
+  FaShieldAlt,
+} from 'react-icons/fa';
 import {
   Navbar,
   Nav,
   Form,
   FormControl,
-  Button,
   Container,
   Dropdown,
   Badge,
-} from "react-bootstrap";
-import Sidebar from "./Sidebar";
-import { useUser } from "../context/UserContext"; // Ensure this path is correct
-import "../styles/Header.css";
-import axios from "axios";
+} from 'react-bootstrap';
+import Sidebar from './Sidebar';
+import { useUser } from '../context/UserContext';
+import { usePreferences } from '../context/PreferencesContext';
+import apiClient from '../api/client';
+import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
+import { formatPrice } from '../utils/format';
+import CartStepperButton from './CartStepperButton';
+import '../styles/Header.css';
 
 function Header() {
-  const { user, loading } = useUser(); // Get user from context
+  const { user, loading } = useUser();
+  const { preferences, toggleDarkMode } = usePreferences();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
   const [showSidebar, setShowSidebar] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
-  const searchTimerRef = useRef(null);
-  const searchBoxRef = useRef(null);
-  const searchBoxMobileRef = useRef(null);
   const [notifications, setNotifications] = useState([
     {
-      id: 1,
-      type: "info",
-      message: "Your order #123 has been delivered.",
-      read: false,
-    },
-    {
-      id: 2,
-      type: "promo",
-      message: "20% off on desserts today!",
-      read: false,
-    },
-    {
-      id: 3,
-      type: "update",
-      message: "New menu items available.",
+      id: 'welcome',
+      type: 'promo',
+      message: 'Explore our chef specials & freshly grilled dishes today.',
       read: false,
     },
   ]);
 
+  const searchTimerRef = useRef(null);
+  const searchBoxRef = useRef(null);
+  const searchBoxMobileRef = useRef(null);
+
   useEffect(() => {
     if (user) {
-      dispatch(fetchCart()); // Fetch cart again when user logs in
+      dispatch(fetchCart());
+      apiClient
+        .get('/orders')
+        .then((res) => {
+          const orders = Array.isArray(res.data) ? res.data.slice(0, 3) : [];
+          if (orders.length > 0) {
+            setNotifications(
+              orders.map((order) => ({
+                id: order._id || order.id,
+                type: 'info',
+                message: `Order #${String(order._id || order.id).slice(-6).toUpperCase()} is ${order.status}.`,
+                read: order.status === 'completed' || order.status === 'canceled',
+              }))
+            );
+          }
+        })
+        .catch(() => {
+          // Keep default notification silently if orders cannot be fetched
+        });
+    } else {
+      dispatch(resetCart());
     }
-  }, [user, dispatch]); // depend on `user`
+  }, [user, dispatch]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
-      const inDesktop =
-        searchBoxRef.current && searchBoxRef.current.contains(e.target);
-      const inMobile =
-        searchBoxMobileRef.current &&
-        searchBoxMobileRef.current.contains(e.target);
+      const inDesktop = searchBoxRef.current && searchBoxRef.current.contains(e.target);
+      const inMobile = searchBoxMobileRef.current && searchBoxMobileRef.current.contains(e.target);
       if (!inDesktop && !inMobile) {
         setShowSearchDropdown(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const cart = useSelector((state) => state.cart || { items: [] });
   const cartItemCount = Array.isArray(cart.items)
-    ? cart.items.reduce((total, item) => total + item.quantity, 0)
+    ? cart.items.reduce((total, item) => total + (item.quantity || 0), 0)
     : 0;
 
-  const toggleSidebar = () => setShowSidebar(!showSidebar);
+  const toggleSidebar = () => setShowSidebar((prev) => !prev);
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const handleMarkAsRead = (id) => {
-    setNotifications(
-      notifications.map((notification) =>
-        notification.id === id ? { ...notification, read: true } : notification
-      )
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
     );
   };
 
-  const unreadCount = notifications.filter(
-    (notification) => !notification.read
-  ).length;
-
-  const getNotificationIcon = (type) => {
-    switch (type) {
-      case "info":
-        return (
-          <FaCheckCircle className="notification-icon text-primary me-2" />
-        );
-      case "promo":
-        return (
-          <FaExclamationCircle className="notification-icon text-warning me-2" />
-        );
-      case "update":
-        return (
-          <FaExclamationCircle className="notification-icon text-success me-2" />
-        );
-      default:
-        return <FaBell className="notification-icon me-2" />;
-    }
-  };
-
-  const handleUserClick = () => {
-    navigate(user ? "/account" : "/login");
+  const handleMarkAllRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   const fetchSearchResults = async (query) => {
@@ -135,20 +124,20 @@ function Header() {
     }
     try {
       setIsSearching(true);
-      const response = await axios.get(
-        `${import.meta.env.VITE_API_BASE_URL}/api/items`
-      );
-      const items = Array.isArray(response.data) ? response.data : [];
-      const normalizedQuery = query.toLowerCase();
-      const filtered = items.filter((item) => {
-        const name = item.name ? item.name.toLowerCase() : "";
-        const desc = item.description ? item.description.toLowerCase() : "";
-        return name.includes(normalizedQuery) || desc.includes(normalizedQuery);
+      const response = await apiClient.get('/items', {
+        params: { q: query.trim() },
       });
-      setSearchResults(filtered.slice(0, 6));
+      const rawItems = Array.isArray(response.data) ? response.data : [];
+      const normalized = query.trim().toLowerCase();
+      const items = rawItems.filter((item) => {
+        const name = (item.name || '').toLowerCase();
+        const desc = (item.description || '').toLowerCase();
+        return name.includes(normalized) || desc.includes(normalized);
+      });
+      setSearchResults(items.slice(0, 6));
       setShowSearchDropdown(true);
     } catch (error) {
-      console.error("Search error:", error);
+      console.error('Search error:', error);
     } finally {
       setIsSearching(false);
     }
@@ -173,213 +162,248 @@ function Header() {
     navigate(`/search?q=${encodeURIComponent(query)}`);
   };
 
-  const handleViewAllResults = () => {
-    const query = searchQuery.trim();
-    if (!query) return;
+  const handleSelectResult = (item) => {
     setShowSearchDropdown(false);
-    navigate(`/search?q=${encodeURIComponent(query)}`);
+    const categoryId = item.categoryId?._id || item.categoryId;
+    if (categoryId) {
+      navigate(`/category/${categoryId}`);
+    } else {
+      navigate(`/search?q=${encodeURIComponent(item.name || '')}`);
+    }
   };
+
+  const renderSearchDropdown = (isMobile = false) =>
+    showSearchDropdown && (
+      <div className={`search-dropdown ${isMobile ? 'mobile' : ''}`}>
+        {isSearching ? (
+          <div className="search-dropdown-item muted">Searching…</div>
+        ) : searchResults.length > 0 ? (
+          <>
+            {searchResults.map((item) => (
+              <div key={item._id} className="search-dropdown-item">
+                <button
+                  type="button"
+                  className="search-dropdown-main"
+                  onClick={() => handleSelectResult(item)}
+                >
+                  <img
+                    src={resolveImageUrl(item.image)}
+                    alt={item.name}
+                    width={44}
+                    height={44}
+                    className="search-item-img"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = FALLBACK_DISH_IMAGE;
+                    }}
+                  />
+                  <div className="search-item-info">
+                    <div className="search-item-name">{item.name}</div>
+                    <div className="search-item-desc">
+                      {item.description || 'Freshly prepared dish'}
+                    </div>
+                  </div>
+                  <div className="search-item-price tabular-nums">
+                    {formatPrice(item.price, preferences.currency)}
+                  </div>
+                </button>
+                <div className="search-item-add">
+                  <CartStepperButton item={item} label="Add" />
+                </div>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="search-dropdown-item view-all"
+              onClick={handleSearchSubmit}
+            >
+              View all results
+            </button>
+          </>
+        ) : (
+          <div className="search-dropdown-item muted">No dishes matched your search</div>
+        )}
+      </div>
+    );
 
   return (
     <>
-      <Navbar bg="light" expand="lg" fixed="top" className="shadow-sm">
-        <Container fluid>
-          <Button
-            variant="light"
-            onClick={toggleSidebar}
-            className={`hamburger-btn ${showSidebar ? "is-open" : ""}`}
-            aria-label="Open Menu"
-          >
-            {showSidebar ? (
-              <FaTimes size={20} className="hamburger-icon" />
-            ) : (
-              <FaBars size={20} className="hamburger-icon" />
-            )}
-          </Button>
+      <Navbar expand="lg" fixed="top" className="sf-navbar">
+        <Container fluid className="sf-navbar-inner">
+          <div className="d-flex align-items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              className={`hamburger-btn ${showSidebar ? 'is-open' : ''}`}
+              aria-label={showSidebar ? 'Close navigation menu' : 'Open navigation menu'}
+            >
+              {showSidebar ? (
+                <FaTimes size={18} aria-hidden="true" className="hamburger-icon" />
+              ) : (
+                <FaBars size={18} aria-hidden="true" className="hamburger-icon" />
+              )}
+            </button>
 
-          <Navbar.Brand as={Link} to="/">
-            <span className="brand-logo">
-              <FaFire className="brand-flame" />
-              <span className="brand-text">Spicyy Food</span>
-            </span>
-          </Navbar.Brand>
+            <Navbar.Brand as={Link} to="/" className="sf-brand">
+              <span className="brand-logo">
+                <FaFire className="brand-flame" aria-hidden="true" />
+                <span className="brand-text" translate="no">
+                  SpicyyFood
+                </span>
+              </span>
+            </Navbar.Brand>
+          </div>
 
           <Form
-            className="d-flex mx-auto search-form d-none d-lg-flex"
+            className="d-none d-lg-flex search-form"
             onSubmit={handleSearchSubmit}
             ref={searchBoxRef}
           >
             <FormControl
               type="search"
-              placeholder="Search for dishes..."
-              className="me-2"
-              aria-label="Search"
-              style={{ width: "350px" }}
+              name="search"
+              placeholder="Search biryani, pizza, burgers…"
+              aria-label="Search dishes"
               value={searchQuery}
               onChange={handleSearchChange}
               onFocus={() => searchResults.length && setShowSearchDropdown(true)}
             />
-            <Button
-              variant="light"
-              className="search-icon-btn"
-              aria-label="Search Button"
+            <button
               type="submit"
+              className="search-icon-btn"
+              aria-label="Submit search"
             >
-              <FaSearch size={20} />
-            </Button>
-            {showSearchDropdown && (
-              <div className="search-dropdown">
-                {isSearching ? (
-                  <div className="search-dropdown-item muted">Searching...</div>
-                ) : searchResults.length > 0 ? (
-                  <>
-                    {searchResults.map((item) => (
-                      <button
-                        key={item._id}
-                        type="button"
-                        className="search-dropdown-item"
-                      onClick={() => {
-                        setShowSearchDropdown(false);
-                        const categoryId = item.categoryId?._id;
-                        if (categoryId) {
-                          navigate(`/category/${categoryId}`);
-                        } else {
-                          navigate(`/search?q=${encodeURIComponent(item.name || "")}`);
-                        }
-                      }}
-                      >
-                        <img
-                        src={
-                          item.image && item.image.startsWith("http")
-                            ? item.image
-                            : `${import.meta.env.VITE_API_BASE_URL}/${item.image}`
-                        }
-                          alt={item.name}
-                          className="search-item-img"
-                        />
-                        <div className="search-item-info">
-                          <div className="search-item-name">{item.name}</div>
-                          <div className="search-item-desc">
-                            {item.description || "No description available."}
-                          </div>
-                        </div>
-                        <div className="search-item-price">
-                          ₹{Number(item.price || 0).toFixed(2)}
-                        </div>
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      className="search-dropdown-item view-all"
-                      onClick={handleViewAllResults}
-                    >
-                      View all results
-                    </button>
-                  </>
-                ) : (
-                  <div className="search-dropdown-item muted">
-                    No results found
-                  </div>
-                )}
-              </div>
-            )}
+              <FaSearch size={16} aria-hidden="true" />
+            </button>
+            {renderSearchDropdown(false)}
           </Form>
 
-          <Nav className="d-flex flex-row ms-auto align-items-center navbar-icons">
-            <Dropdown align="end" className="me-3">
-              <Dropdown.Toggle as="div" className="notification-toggle">
-                <FaBell size={25} />
+          <Nav className="d-flex flex-row align-items-center navbar-icons">
+            {user?.isAdmin && (
+              <Nav.Link
+                as={NavLink}
+                to="/admin"
+                className="nav-pill-link d-none d-md-inline-flex"
+                aria-label="Admin Dashboard"
+              >
+                <FaShieldAlt size={16} aria-hidden="true" />
+                <span>Admin</span>
+              </Nav.Link>
+            )}
+
+            <button
+              type="button"
+              className="nav-icon-btn"
+              onClick={toggleDarkMode}
+              aria-label={preferences.darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={preferences.darkMode ? 'Light mode' : 'Dark mode'}
+            >
+              {preferences.darkMode ? (
+                <FaSun size={18} aria-hidden="true" />
+              ) : (
+                <FaMoon size={18} aria-hidden="true" />
+              )}
+            </button>
+
+            <Dropdown align="end">
+              <Dropdown.Toggle
+                as="button"
+                type="button"
+                className="nav-icon-btn notification-toggle"
+                aria-label="Notifications"
+              >
+                <FaBell size={19} aria-hidden="true" />
                 {unreadCount > 0 && (
-                  <Badge bg="danger" pill className="notification-badge">
+                  <Badge bg="danger" pill className="notification-badge tabular-nums">
                     {unreadCount}
                   </Badge>
                 )}
               </Dropdown.Toggle>
 
               <Dropdown.Menu className="notification-menu">
-                <div className="d-flex justify-content-between align-items-center px-3 py-2">
+                <div className="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
                   <span className="fw-bold">Notifications</span>
                   {unreadCount > 0 && (
-                    <Button
-                      variant="link"
+                    <button
+                      type="button"
                       className="mark-all-read-btn"
-                      onClick={() =>
-                        setNotifications(
-                          notifications.map((notification) => ({
-                            ...notification,
-                            read: true,
-                          }))
-                        )
-                      }
+                      onClick={handleMarkAllRead}
                     >
-                      Mark all as read
-                    </Button>
+                      Mark all read
+                    </button>
                   )}
                 </div>
-                <Dropdown.Divider />
                 {notifications.length > 0 ? (
                   notifications.map((notification) => (
                     <Dropdown.Item
                       key={notification.id}
-                      className={`notification-item ${
-                        notification.read ? "read" : "unread"
-                      }`}
+                      className={`notification-item ${notification.read ? 'read' : 'unread'}`}
                       onClick={() => handleMarkAsRead(notification.id)}
                     >
-                      {getNotificationIcon(notification.type)}
-                      <div className="notification-text">
-                        {notification.message}
-                      </div>
+                      <FaCheckCircle className="notification-icon me-2" aria-hidden="true" />
+                      <div className="notification-text">{notification.message}</div>
                     </Dropdown.Item>
                   ))
                 ) : (
-                  <Dropdown.Item className="notification-item text-center">
-                    No notifications
-                  </Dropdown.Item>
+                  <div className="p-3 text-center text-muted">No notifications</div>
                 )}
+                <div className="border-top p-2 text-center">
+                  <Link to="/notifications" className="small fw-semibold">
+                    View all notifications
+                  </Link>
+                </div>
               </Dropdown.Menu>
             </Dropdown>
 
-            <Nav.Link onClick={handleUserClick} className="me-3 username-link">
-              <FaUserCircle size={24} className="me-1" />
-              <span className="fw-bold">
-                {loading ? "Loading..." : user?.name || "Login"}
-              </span>
+            <Nav.Link
+              as={NavLink}
+              to="/favorites"
+              className="nav-icon-link d-none d-md-inline-flex"
+              aria-label="Favorites"
+              title="Favorites"
+            >
+              <FaHeart size={18} aria-hidden="true" />
+            </Nav.Link>
+
+            <Nav.Link
+              as={NavLink}
+              to="/settings"
+              className="nav-icon-link d-none d-md-inline-flex"
+              aria-label="Settings"
+              title="Settings"
+            >
+              <FaCog size={18} aria-hidden="true" />
             </Nav.Link>
 
             <Nav.Link
               as={NavLink}
               to="/cart"
-              className="position-relative me-3"
+              className="nav-icon-link position-relative"
+              aria-label={`Shopping cart with ${cartItemCount} items`}
             >
-              <FaShoppingCart size={22} />
+              <FaShoppingCart size={19} aria-hidden="true" />
               {cartItemCount > 0 && (
-                <Badge bg="success" pill className="cart-badge">
+                <Badge bg="success" pill className="cart-badge tabular-nums">
                   {cartItemCount}
                 </Badge>
               )}
             </Nav.Link>
 
             <Nav.Link
-              as={NavLink}
-              to="/favorites"
-              className="me-3 favorite-link"
+              as={Link}
+              to={user ? '/account' : '/login'}
+              className="username-link"
+              aria-label={user ? `Account for ${user.name}` : 'Login'}
             >
-              <FaHeart size={22} className="me-1" />
-              <span className="fw-bold">Favorites</span>
-            </Nav.Link>
-
-            <Nav.Link
-              as={NavLink}
-              to="/settings"
-              className="me-3 settings-link"
-            >
-              <FaCog size={22} className="me-1" />
-              <span className="fw-bold">Settings</span>
+              <FaUserCircle size={20} aria-hidden="true" />
+              <span className="d-none d-sm-inline">
+                {loading ? 'Loading…' : user?.name || 'Login'}
+              </span>
             </Nav.Link>
           </Nav>
         </Container>
       </Navbar>
+
       <div className="mobile-search-bar d-lg-none">
         <Form
           className="search-form-mobile"
@@ -388,78 +412,24 @@ function Header() {
         >
           <FormControl
             type="search"
-            placeholder="Search for dishes..."
-            aria-label="Search"
+            name="mobileSearch"
+            placeholder="Search dishes…"
+            aria-label="Search dishes"
             value={searchQuery}
             onChange={handleSearchChange}
             onFocus={() => searchResults.length && setShowSearchDropdown(true)}
           />
-          <Button
-            variant="light"
-            className="search-icon-btn"
-            aria-label="Search Button"
+          <button
             type="submit"
+            className="search-icon-btn"
+            aria-label="Submit search"
           >
-            <FaSearch size={18} />
-          </Button>
-          {showSearchDropdown && (
-            <div className="search-dropdown mobile">
-              {isSearching ? (
-                <div className="search-dropdown-item muted">Searching...</div>
-              ) : searchResults.length > 0 ? (
-                <>
-                  {searchResults.map((item) => (
-                    <button
-                      key={item._id}
-                      type="button"
-                      className="search-dropdown-item"
-                      onClick={() => {
-                        setShowSearchDropdown(false);
-                        const categoryId = item.categoryId?._id;
-                        if (categoryId) {
-                          navigate(`/category/${categoryId}`);
-                        } else {
-                          navigate(`/search?q=${encodeURIComponent(item.name || "")}`);
-                        }
-                      }}
-                    >
-                      <img
-                        src={
-                          item.image && item.image.startsWith("http")
-                            ? item.image
-                            : `${import.meta.env.VITE_API_BASE_URL}/${item.image}`
-                        }
-                        alt={item.name}
-                        className="search-item-img"
-                      />
-                      <div className="search-item-info">
-                        <div className="search-item-name">{item.name}</div>
-                        <div className="search-item-desc">
-                          {item.description || "No description available."}
-                        </div>
-                      </div>
-                      <div className="search-item-price">
-                        ₹{Number(item.price || 0).toFixed(2)}
-                      </div>
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="search-dropdown-item view-all"
-                    onClick={handleViewAllResults}
-                  >
-                    View all results
-                  </button>
-                </>
-              ) : (
-                <div className="search-dropdown-item muted">
-                  No results found
-                </div>
-              )}
-            </div>
-          )}
+            <FaSearch size={16} aria-hidden="true" />
+          </button>
+          {renderSearchDropdown(true)}
         </Form>
       </div>
+
       <Sidebar show={showSidebar} handleClose={toggleSidebar} />
     </>
   );

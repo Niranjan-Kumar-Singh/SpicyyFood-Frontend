@@ -1,42 +1,53 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Container, Row, Col, Form, Button, Card } from 'react-bootstrap';
-import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt } from 'react-icons/fa'; // Icons added
+import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, FaClock } from 'react-icons/fa';
+import { toast } from 'react-toastify';
+import apiClient from '../api/client';
 import '../styles/Contact.css';
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert('Thank you for contacting us!');
-    console.log('Form submitted:', formData);
+    setSubmitting(true);
+    try {
+      const res = await apiClient.post('/support/contact', formData);
+      toast.success(res.data?.message || 'Thank you for contacting us!');
+      setFormData({ name: '', email: '', message: '' });
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Unable to send your message right now.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <Container fluid className="contact-container mt-5 pt-5">
-      <h1 className="text-center mb-3">Get in Touch</h1>
-      <Row>
-        <Col md={6} className="mb-4">
-          <Card className="contact-card shadow-lg p-4"> {/* Added 'shadow-lg' for a stronger shadow */}
-            <h2 className="text-center mb-4">Contact Us</h2>
+    <Container className="contact-container">
+      <div className="text-center mb-4">
+        <h1>Get in Touch</h1>
+        <p className="contact-subtitle">
+          Questions about catering, table reservations, or an active order? Write to us anytime.
+        </p>
+      </div>
+
+      <Row className="g-4">
+        <Col md={7}>
+          <Card className="contact-card p-4">
+            <h2 className="mb-4">Send a Message</h2>
             <Form onSubmit={handleSubmit}>
               <Form.Group controlId="formName" className="mb-3">
                 <Form.Label>Name</Form.Label>
                 <Form.Control
                   type="text"
                   name="name"
-                  placeholder="Enter your name"
+                  autoComplete="name"
+                  placeholder="Enter your name…"
                   value={formData.name}
                   onChange={handleChange}
                   required
@@ -48,7 +59,9 @@ const Contact = () => {
                 <Form.Control
                   type="email"
                   name="email"
-                  placeholder="Enter your email"
+                  autoComplete="email"
+                  spellCheck={false}
+                  placeholder="you@example.com…"
                   value={formData.email}
                   onChange={handleChange}
                   required
@@ -61,30 +74,55 @@ const Contact = () => {
                   as="textarea"
                   rows={5}
                   name="message"
-                  placeholder="Your message"
+                  placeholder="How can we help?…"
                   value={formData.message}
                   onChange={handleChange}
                   required
                   className="form-input"
                 />
               </Form.Group>
-              <Button variant="primary" type="submit" className="w-100 contact-submit-btn">
-                Send Message
+              <Button
+                variant="primary"
+                type="submit"
+                className="w-100 contact-submit-btn"
+                disabled={submitting}
+              >
+                {submitting ? 'Sending…' : 'Send Message'}
               </Button>
             </Form>
           </Card>
         </Col>
-        <Col md={6}>
-          <Card className="contact-info-card shadow-lg pt-3 pb-4">
-            <h4 className="text-center mb-4">Reach Us At</h4>
+
+        <Col md={5}>
+          <Card className="contact-info-card p-4 h-100">
+            <h2 className="mb-4">Reach Us At</h2>
             <div className="contact-detail mb-3">
-              <FaEnvelope className="icon me-2" /> <strong>Email:</strong> contact@spicyyfood.com
+              <FaEnvelope className="icon" aria-hidden="true" />
+              <div>
+                <strong>Email</strong>
+                <div>support@spicyyfood.com</div>
+              </div>
             </div>
             <div className="contact-detail mb-3">
-              <FaPhoneAlt className="icon me-2" /> <strong>Phone:</strong> (123) 456-7890
+              <FaPhoneAlt className="icon" aria-hidden="true" />
+              <div>
+                <strong>Phone</strong>
+                <div>+91 98765 43210</div>
+              </div>
+            </div>
+            <div className="contact-detail mb-3">
+              <FaMapMarkerAlt className="icon" aria-hidden="true" />
+              <div>
+                <strong>Restaurant Address</strong>
+                <div>123 Salt Lake, Sector V, Kolkata, WB 700091</div>
+              </div>
             </div>
             <div className="contact-detail">
-              <FaMapMarkerAlt className="icon me-2" /> <strong>Address:</strong> 123 Spicyy St, Flavor Town, FL 12345
+              <FaClock className="icon" aria-hidden="true" />
+              <div>
+                <strong>Opening Hours</strong>
+                <div>Daily: 11:00 AM – 11:00 PM</div>
+              </div>
             </div>
           </Card>
         </Col>

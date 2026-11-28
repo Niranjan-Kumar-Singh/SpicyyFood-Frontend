@@ -1,20 +1,60 @@
-/* General page styling */
 .category-page {
-    padding: 80px 20px 20px; /* Add top padding to prevent overlap with navbar */
-  }
-  
-  /* Container for item cards */
+  max-width: var(--sf-container-max);
+  margin: 0 auto;
+  padding: 8px 16px 32px;
+}
+
+.category-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--sf-border);
+}
+
+.category-back-link {
+  display: inline-block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.category-page h1 {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 800;
+  margin: 0 0 4px;
+}
+
+.category-subtitle {
+  margin: 0;
+  color: var(--sf-text-muted);
+  font-size: 0.95rem;
+}
+
+.category-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.category-sort-select {
+  width: auto;
+  min-width: 190px;
+}
+
+.item-cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 575.98px) {
   .item-cards-container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-top: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
-  
-  /* Adjustments for title */
-  .category-page h1 {
-    text-align: center;
-    margin-bottom: 30px;
-    font-size: 2.5rem;
-  }
-  
+}
