@@ -47,7 +47,7 @@ function BestSellingCard({ item, onQuickView }) {
         <div className="best-selling-card-img-wrapper">
           <Card.Img
             variant="top"
-            src={resolveImageUrl(item.image)}
+            src={resolveImageUrl(item.image, { width: 400 })}
             alt={item.name}
             width={320}
             height={200}

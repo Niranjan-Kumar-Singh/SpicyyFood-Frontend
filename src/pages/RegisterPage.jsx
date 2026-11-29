@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import apiClient from '../api/client';
@@ -18,7 +18,11 @@ const RegisterPage = () => {
   const [registerAsAdmin, setRegisterAsAdmin] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { handleLogin } = useUser();
+
+  // Admin registration is hidden — only accessible via ?admin=1 (invite link)
+  const isAdminInvite = new URLSearchParams(location.search).get('admin') === '1';
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -139,6 +143,7 @@ const RegisterPage = () => {
             </div>
           </div>
 
+          {isAdminInvite && (
           <div className="form-group checkbox-group">
             <input
               type="checkbox"
@@ -148,8 +153,9 @@ const RegisterPage = () => {
             />
             <label htmlFor="adminCheckbox">Register as Admin</label>
           </div>
+          )}
 
-          {registerAsAdmin && (
+          {isAdminInvite && registerAsAdmin && (
             <div className="form-group">
               <label htmlFor="adminCode">Admin Invite Code</label>
               <input

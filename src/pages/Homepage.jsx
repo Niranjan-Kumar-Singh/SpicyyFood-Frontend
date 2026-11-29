@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
-import { Row, Col, Container, Spinner, Button } from 'react-bootstrap';
+import { Row, Col, Container, Button } from 'react-bootstrap';
 import {
   FaAward,
   FaLeaf,
@@ -18,6 +18,7 @@ import BestSellingCard from '../components/BestSellingCard';
 import DishQuickViewModal from '../components/DishQuickViewModal';
 import RevealOnScroll from '../components/RevealOnScroll';
 import Tilt3DCard from '../components/Tilt3DCard';
+import { SkeletonCard, SkeletonCategoryChip, SkeletonCategoryCard } from '../components/SkeletonLoader';
 import heroFounderImage from '../assets/images/hero/hero-image.jpg';
 import bbqChickenImage from '../assets/images/pizza/BBQ Chicken.webp';
 import tandooriFriedImage from '../assets/images/Chicken/Tandoori Fried.jpg';
@@ -77,6 +78,14 @@ function Home() {
       const section = document.getElementById(targetId);
       if (section) {
         section.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+    // Handle programmatic scroll from MobileBottomNav when navigating from another page
+    if (location.state?.scrollTo) {
+      const el = document.getElementById(location.state.scrollTo);
+      if (el) {
+        // Small delay to let the page paint first
+        setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 120);
       }
     }
   }, [location]);
@@ -231,9 +240,20 @@ function Home() {
         </div>
 
         {loadingCategories ? (
-          <div className="text-center py-4">
-            <Spinner animation="border" variant="primary" role="status" />
-          </div>
+          <>
+            {/* Shimmer skeleton: story rail chips */}
+            <div className="category-story-rail">
+              <SkeletonCategoryChip count={7} />
+            </div>
+            {/* Shimmer skeleton: desktop category grid */}
+            <Row className="g-3 mt-2 d-none d-md-flex">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <Col key={i} md={3}>
+                  <SkeletonCategoryCard count={1} />
+                </Col>
+              ))}
+            </Row>
+          </>
         ) : (
           <>
             {/* App-style horizontal category story rail */}
@@ -270,7 +290,7 @@ function Home() {
                     }}
                   >
                     <img
-                      src={resolveImageUrl(category.image)}
+                      src={resolveImageUrl(category.image, { width: 110 })}
                       alt={category.name}
                       width={56}
                       height={56}
@@ -369,9 +389,13 @@ function Home() {
           </div>
 
           {loadingItems ? (
-            <div className="text-center py-4">
-              <Spinner animation="border" variant="primary" role="status" />
-            </div>
+            <Row className="g-3 g-md-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <Col key={i} xs={6} md={4} lg={3}>
+                  <SkeletonCard count={1} />
+                </Col>
+              ))}
+            </Row>
           ) : filteredMenu.length > 0 ? (
             <>
               <Row className="g-3 g-md-4">
@@ -439,7 +463,7 @@ function Home() {
                         }}
                       >
                         <img
-                          src={resolveImageUrl(offer.image)}
+                          src={resolveImageUrl(offer.image, { width: 400 })}
                           alt={offer.name}
                           width={360}
                           height={190}

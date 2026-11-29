@@ -1,10 +1,22 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { FaHome, FaUtensils, FaHeart, FaClipboardList, FaUser } from 'react-icons/fa';
 import { useUser } from '../context/UserContext';
 
 function MobileBottomNav() {
   const { user } = useUser();
   const location = useLocation();
+  const navigate = useNavigate();
+
+  // Scroll to menu section — SPA-safe, no full reload
+  const handleMenuClick = (e) => {
+    e.preventDefault();
+    if (location.pathname === '/') {
+      const el = document.getElementById('menu-explorer');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      navigate('/', { state: { scrollTo: 'menu-explorer' } });
+    }
+  };
 
   // Hide inside admin workspace so tables have maximum vertical room
   if (location.pathname.startsWith('/admin')) {
@@ -18,13 +30,14 @@ function MobileBottomNav() {
         <span>Home</span>
       </NavLink>
 
-      <a
-        href="/#menu-explorer"
-        className={`mbn-item ${location.hash === '#menu-explorer' || location.pathname.startsWith('/category/') ? 'active' : ''}`}
+      <button
+        onClick={handleMenuClick}
+        className={`mbn-item mbn-btn ${location.hash === '#menu-explorer' || location.pathname.startsWith('/category/') ? 'active' : ''}`}
+        aria-label="Menu"
       >
         <FaUtensils aria-hidden="true" />
         <span>Menu</span>
-      </a>
+      </button>
 
       <NavLink to="/favorites" className={({ isActive }) => `mbn-item ${isActive ? 'active' : ''}`}>
         <FaHeart aria-hidden="true" />

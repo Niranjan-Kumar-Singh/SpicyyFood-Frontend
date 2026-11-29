@@ -1,9 +1,10 @@
 import PropTypes from 'prop-types';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 
 const ProtectedRoute = ({ children, requireAdmin = false }) => {
   const { user, loading } = useUser();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -14,7 +15,8 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    // Save the attempted URL so LoginPage can redirect back after login
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   if (requireAdmin && !user.isAdmin) {

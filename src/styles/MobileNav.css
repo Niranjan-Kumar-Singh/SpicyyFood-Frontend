@@ -41,6 +41,15 @@
   background-color: var(--sf-accent-soft);
 }
 
+/* Reset button defaults so .mbn-btn looks identical to link items */
+button.mbn-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
 /* Floating Cart Summary Bar */
 .floating-cart-wrap {
   position: fixed;

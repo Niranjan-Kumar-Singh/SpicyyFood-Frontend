@@ -14,8 +14,9 @@ import ScrollToTop from './hooks/ScrollToTop';
 import NotFound from './pages/NotFound';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import AdminRoutes from './admin/AdminRoutes';
 import ProtectedRoute from './components/ProtectedRoute';
+
+const AdminRoutes = React.lazy(() => import('./admin/AdminRoutes'));
 
 const Homepage = React.lazy(() => import('./pages/Homepage'));
 const CategoryPage = React.lazy(() => import('./pages/CategoryPage'));
@@ -82,9 +83,9 @@ function AppContent() {
       <div className="app-shell">
         <Header />
         <ToastContainer
-          position="top-right"
+          position="bottom-center"
           autoClose={2800}
-          style={{ top: '76px' }}
+          style={{ bottom: '80px' }}
           theme={preferences.darkMode ? 'dark' : 'light'}
         />
         <main id="main-content" className="app-main" role="main">

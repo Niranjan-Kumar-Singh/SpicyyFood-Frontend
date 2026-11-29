@@ -37,7 +37,7 @@ function DishQuickViewModal({ item, show, onHide }) {
     <Modal show={show} onHide={onHide} centered className="quick-view-modal">
       <div className="quick-view-hero">
         <img
-          src={resolveImageUrl(item.image)}
+          src={resolveImageUrl(item.image, { width: 600 })}
           alt={item.name}
           width={520}
           height={280}

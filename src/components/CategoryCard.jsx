@@ -11,7 +11,7 @@ function CategoryCard({ category }) {
         <div className="category-card-img-wrapper">
           <Card.Img
             variant="top"
-            src={resolveImageUrl(category.image)}
+            src={resolveImageUrl(category.image, { width: 350 })}
             alt={category.name}
             width={300}
             height={200}
