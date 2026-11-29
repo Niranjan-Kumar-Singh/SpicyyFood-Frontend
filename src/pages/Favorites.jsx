@@ -69,7 +69,7 @@ function FavoritesPage() {
                   <Card className="favorite-card h-100 border-0">
                     <Card.Img
                       variant="top"
-                      src={resolveImageUrl(item.image)}
+                      src={resolveImageUrl(item.image, { width: 400 })}
                       alt={item.name}
                       width={320}
                       height={200}

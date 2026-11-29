@@ -20,8 +20,20 @@ import RevealOnScroll from '../components/RevealOnScroll';
 import Tilt3DCard from '../components/Tilt3DCard';
 import { SkeletonCard, SkeletonCategoryChip, SkeletonCategoryCard } from '../components/SkeletonLoader';
 import heroFounderImage from '../assets/images/hero/hero-image.jpg';
-import bbqChickenImage from '../assets/images/pizza/BBQ Chicken.webp';
 import tandooriFriedImage from '../assets/images/Chicken/Tandoori Fried.jpg';
+
+const FEATURED_PIZZA_CHIP =
+  'https://res.cloudinary.com/dfvqaqvn4/image/upload/v1741851450/pmhdmo3mfnaxkt6z1ibw.png';
+
+function getKitchenHoursStatus() {
+  const now = new Date();
+  const hour = now.getHours();
+  const isOpen = hour >= 11 && hour < 23;
+  return {
+    isOpen,
+    label: isOpen ? 'Open Now · 11 AM – 11 PM' : 'Closed · Opens Today at 11 AM',
+  };
+}
 import apiClient from '../api/client';
 import { usePreferences } from '../context/PreferencesContext';
 import { formatPrice } from '../utils/format';
@@ -99,6 +111,10 @@ function Home() {
       list = list.filter((item) => Number(item.price || 0) <= 200);
     } else if (activeFilter === 'veg') {
       list = list.filter((item) => item.isVeg !== false);
+    } else if (activeFilter === 'non-veg') {
+      list = list.filter((item) => item.isVeg === false);
+    } else if (activeFilter === 'spicy') {
+      list = list.filter((item) => item.spiceLevel === 'hot');
     } else if (activeFilter === 'special') {
       const specials = list.filter((item) => item.isSpecial || item.isBestSeller);
       if (specials.length > 0) list = specials;
@@ -133,6 +149,7 @@ function Home() {
   }, [allItems]);
 
   const selectedCategoryObj = categories.find((c) => (c._id || c.id) === selectedCategory);
+  const kitchenStatus = getKitchenHoursStatus();
 
   return (
     <Container fluid className="main-content">
@@ -142,8 +159,11 @@ function Home() {
           <Col lg={7}>
             <div className="hero-pill-row">
               <span className="hero-live-pill">
-                <span className="live-dot" aria-hidden="true" />
-                Open Today · 11 AM – 11 PM
+                <span
+                  className={`live-dot ${kitchenStatus.isOpen ? '' : 'is-closed'}`}
+                  aria-hidden="true"
+                />
+                {kitchenStatus.label}
               </span>
               <span className="hero-rating-pill tabular-nums">
                 <FaStar aria-hidden="true" /> 4.8 · Salt Lake, Kolkata
@@ -210,7 +230,16 @@ function Home() {
                 className="hero-floating-dish float-3d"
                 onClick={() => navigate('/search?q=Pizza')}
               >
-                <img src={bbqChickenImage} alt="BBQ Chicken Pizza" width={56} height={56} />
+                <img
+                  src={resolveImageUrl(FEATURED_PIZZA_CHIP, { width: 120 })}
+                  alt="BBQ Chicken Pizza"
+                  width={56}
+                  height={56}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = FALLBACK_DISH_IMAGE;
+                  }}
+                />
                 <div>
                   <div className="floating-dish-title">Wood-Fired Specials</div>
                   <div className="floating-dish-sub">Explore Pizza &amp; Grills &rarr;</div>
@@ -368,8 +397,10 @@ function Home() {
               <div className="menu-filter-pills" role="group" aria-label="Quick menu filters">
                 {[
                   { id: 'all', label: 'All' },
-                  { id: 'under-200', label: 'Under ₹200' },
                   { id: 'veg', label: 'Veg' },
+                  { id: 'non-veg', label: 'Non-Veg' },
+                  { id: 'spicy', label: 'Spicy' },
+                  { id: 'under-200', label: 'Under ₹200' },
                   { id: 'special', label: 'Top Picks' },
                 ].map((pill) => (
                   <button

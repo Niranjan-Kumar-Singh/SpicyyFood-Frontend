@@ -55,7 +55,7 @@ function ItemCard({ item, onQuickView }) {
           </button>
           <Card.Img
             variant="top"
-            src={resolveImageUrl(item.image)}
+            src={resolveImageUrl(item.image, { width: 400 })}
             alt={item.name || 'Dish image'}
             width={300}
             height={190}

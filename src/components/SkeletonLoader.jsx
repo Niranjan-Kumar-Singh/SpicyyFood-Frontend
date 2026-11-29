@@ -54,3 +54,23 @@ export function SkeletonCategoryCard({ count = 8 }) {
 }
 
 SkeletonCategoryCard.propTypes = { count: PropTypes.number };
+
+export function SkeletonOrderCard({ count = 3 }) {
+  return (
+    <>
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="skeleton-order-card shimmer">
+          <div className="skeleton-order-header">
+            <div className="skeleton-line sm shimmer-pulse" style={{ width: '130px', marginBottom: 0 }} />
+            <div className="skeleton-btn shimmer-pulse" style={{ width: '84px', height: '26px' }} />
+          </div>
+          <div className="skeleton-order-track shimmer-pulse" />
+          <div className="skeleton-line lg shimmer-pulse" />
+          <div className="skeleton-line md shimmer-pulse" />
+        </div>
+      ))}
+    </>
+  );
+}
+
+SkeletonOrderCard.propTypes = { count: PropTypes.number };

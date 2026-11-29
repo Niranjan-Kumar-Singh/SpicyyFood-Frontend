@@ -50,6 +50,14 @@
   background-color: var(--sf-success);
 }
 
+.live-dot.is-closed {
+  background-color: var(--sf-warning);
+}
+
+.live-dot.is-closed::after {
+  display: none;
+}
+
 .hero-rating-pill {
   background-color: var(--sf-surface);
   border: 1px solid var(--sf-border);

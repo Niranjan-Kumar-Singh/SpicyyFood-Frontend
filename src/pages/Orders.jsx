@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { Spinner, Button } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import {
   FaReceipt,
@@ -14,6 +14,7 @@ import {
 import apiClient from '../api/client';
 import { addToCart } from '../redux/slices/cartSlice';
 import { usePreferences } from '../context/PreferencesContext';
+import { SkeletonOrderCard } from '../components/SkeletonLoader';
 import { formatPrice, formatDateTime } from '../utils/format';
 import '../styles/Orders.css';
 
@@ -56,6 +57,16 @@ const Orders = () => {
   const { preferences } = usePreferences();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [justPlacedOrder, setJustPlacedOrder] = useState(() => location.state?.justPlaced || null);
+
+  useEffect(() => {
+    if (location.state?.justPlaced) {
+      setJustPlacedOrder(location.state.justPlaced);
+      // Clear state so browser refresh doesn't replay celebration banner
+      window.history.replaceState({}, document.title);
+    }
+  }, [location.state]);
 
   const fetchOrders = async () => {
     try {
@@ -121,8 +132,9 @@ const Orders = () => {
 
   if (loading) {
     return (
-      <div className="orders-container text-center py-5">
-        <Spinner animation="border" variant="primary" role="status" />
+      <div className="orders-container">
+        <h1 className="orders-heading">My Orders</h1>
+        <SkeletonOrderCard count={3} />
       </div>
     );
   }
@@ -130,6 +142,30 @@ const Orders = () => {
   return (
     <div className="orders-container">
       <h1 className="orders-heading">My Orders</h1>
+
+      {justPlacedOrder && (
+        <div className="order-celebration-banner" role="status" aria-live="polite">
+          <div className="order-celebration-left">
+            <div className="order-celebration-icon">
+              <FaCheckCircle aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="order-celebration-title">Order Sent to the Kitchen!</h2>
+              <p className="order-celebration-sub">
+                {justPlacedOrder._id
+                  ? `Order #${String(justPlacedOrder._id).slice(-6).toUpperCase()} is now queued for fresh preparation.`
+                  : 'Your order is confirmed and queued for fresh preparation.'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn-close"
+            aria-label="Dismiss order confirmation"
+            onClick={() => setJustPlacedOrder(null)}
+          />
+        </div>
+      )}
 
       {orders.length === 0 ? (
         <div className="no-orders">

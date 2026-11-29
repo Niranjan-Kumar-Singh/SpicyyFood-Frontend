@@ -4,6 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  VITE_API_BASE_URL = "https://spicyyfood-backend.onrender.com"
 
 # SPA fallback — all routes serve index.html
 [[redirects]]

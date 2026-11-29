@@ -151,7 +151,7 @@ button.mbn-btn {
   }
 
   .app-main {
-    padding-bottom: 92px;
+    padding-bottom: 140px;
   }
 }
 
@@ -227,6 +227,12 @@ button.mbn-btn {
   background-color: var(--sf-accent-hover);
 }
 
+@keyframes stepperPop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
 .card-stepper {
   min-height: 40px;
   display: inline-flex;
@@ -237,6 +243,12 @@ button.mbn-btn {
   border-radius: var(--sf-radius-sm);
   background-color: var(--sf-accent);
   color: var(--sf-on-accent);
+  animation: stepperPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-add-btn:active:not(:disabled),
+.card-stepper-btn:active:not(:disabled) {
+  transform: scale(0.93);
 }
 
 .card-stepper-btn {

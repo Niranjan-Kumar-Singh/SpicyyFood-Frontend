@@ -27,6 +27,7 @@ import {
   Badge,
 } from 'react-bootstrap';
 import Sidebar from './Sidebar';
+import DishQuickViewModal from './DishQuickViewModal';
 import { useUser } from '../context/UserContext';
 import { usePreferences } from '../context/PreferencesContext';
 import apiClient from '../api/client';
@@ -46,6 +47,7 @@ function Header() {
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+  const [quickViewItem, setQuickViewItem] = useState(null);
   const [notifications, setNotifications] = useState([
     {
       id: 'welcome',
@@ -164,12 +166,7 @@ function Header() {
 
   const handleSelectResult = (item) => {
     setShowSearchDropdown(false);
-    const categoryId = item.categoryId?._id || item.categoryId;
-    if (categoryId) {
-      navigate(`/category/${categoryId}`);
-    } else {
-      navigate(`/search?q=${encodeURIComponent(item.name || '')}`);
-    }
+    setQuickViewItem(item);
   };
 
   const renderSearchDropdown = (isMobile = false) =>
@@ -187,7 +184,7 @@ function Header() {
                   onClick={() => handleSelectResult(item)}
                 >
                   <img
-                    src={resolveImageUrl(item.image)}
+                    src={resolveImageUrl(item.image, { width: 100 })}
                     alt={item.name}
                     width={44}
                     height={44}
@@ -431,6 +428,11 @@ function Header() {
       </div>
 
       <Sidebar show={showSidebar} handleClose={toggleSidebar} />
+      <DishQuickViewModal
+        item={quickViewItem}
+        show={Boolean(quickViewItem)}
+        onHide={() => setQuickViewItem(null)}
+      />
     </>
   );
 }

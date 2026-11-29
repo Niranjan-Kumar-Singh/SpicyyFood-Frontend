@@ -1,6 +1,12 @@
 import axios from 'axios';
 
-const BASE_URL = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'}/api`;
+const API_ORIGIN =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD
+    ? 'https://spicyyfood-backend.onrender.com'
+    : 'http://localhost:5000');
+
+const BASE_URL = `${API_ORIGIN.replace(/\/+$/, '')}/api`;
 
 const apiClient = axios.create({
   baseURL: BASE_URL,

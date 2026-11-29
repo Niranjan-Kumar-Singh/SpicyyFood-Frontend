@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Form, Spinner } from 'react-bootstrap';
+import { Form } from 'react-bootstrap';
 import apiClient from '../api/client';
 import ItemCard from '../components/ItemCard';
+import { SkeletonCard } from '../components/SkeletonLoader';
 import '../styles/CategoryPage.css';
 
 const CategoryPage = () => {
@@ -55,8 +56,8 @@ const CategoryPage = () => {
   return (
     <div className="category-page">
       {loading ? (
-        <div className="text-center py-5">
-          <Spinner animation="border" variant="primary" role="status" />
+        <div className="item-cards-container">
+          <SkeletonCard count={8} />
         </div>
       ) : category ? (
         <>

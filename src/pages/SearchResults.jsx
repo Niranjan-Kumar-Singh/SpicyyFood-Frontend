@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { Spinner } from 'react-bootstrap';
 import apiClient from '../api/client';
 import ItemCard from '../components/ItemCard';
+import { SkeletonCard } from '../components/SkeletonLoader';
 import '../styles/SearchResults.css';
 
 const SearchResults = () => {
@@ -64,8 +64,8 @@ const SearchResults = () => {
       )}
 
       {loading ? (
-        <div className="search-loading text-center">
-          <Spinner animation="border" variant="primary" role="status" />
+        <div className="search-results-grid">
+          <SkeletonCard count={6} />
         </div>
       ) : error ? (
         <div className="search-empty">{error}</div>

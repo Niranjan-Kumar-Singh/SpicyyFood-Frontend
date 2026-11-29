@@ -102,6 +102,80 @@
   border-radius: 0;
 }
 
+/* Order Card Skeleton */
+.skeleton-order-card {
+  background: var(--sf-surface);
+  border-radius: var(--sf-radius-md);
+  border: 1px solid var(--sf-border);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.skeleton-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.skeleton-order-track {
+  height: 44px;
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+/* Order Placed Celebration Banner */
+@keyframes celebrationPop {
+  0% { opacity: 0; transform: translateY(-10px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.order-celebration-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  border-radius: var(--sf-radius-lg);
+  background: linear-gradient(135deg, var(--sf-success-soft) 0%, color-mix(in srgb, var(--sf-gold-soft) 60%, transparent) 100%);
+  border: 1px solid color-mix(in srgb, var(--sf-success) 35%, transparent);
+  animation: celebrationPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.order-celebration-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.order-celebration-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--sf-success);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, 0.28);
+}
+
+.order-celebration-title {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--sf-text);
+}
+
+.order-celebration-sub {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+  color: var(--sf-text-secondary);
+}
+
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .shimmer-pulse {

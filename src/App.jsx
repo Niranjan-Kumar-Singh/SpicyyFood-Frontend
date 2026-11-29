@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
@@ -64,6 +64,17 @@ ErrorBoundary.propTypes = {
 function AppContent() {
   const { loading } = useUser();
   const { preferences } = usePreferences();
+  const [isCompactViewport, setIsCompactViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 992 : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 991.98px)');
+    const onChange = (e) => setIsCompactViewport(e.matches);
+    setIsCompactViewport(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   if (loading) {
     return (
@@ -83,9 +94,9 @@ function AppContent() {
       <div className="app-shell">
         <Header />
         <ToastContainer
-          position="bottom-center"
+          position={isCompactViewport ? 'bottom-center' : 'top-right'}
           autoClose={2800}
-          style={{ bottom: '80px' }}
+          style={isCompactViewport ? { bottom: '86px' } : { top: '76px' }}
           theme={preferences.darkMode ? 'dark' : 'light'}
         />
         <main id="main-content" className="app-main" role="main">

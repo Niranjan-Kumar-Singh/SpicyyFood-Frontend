@@ -60,7 +60,7 @@ const CartList = ({ cartItems }) => {
           return (
             <div key={item._id} className="cart-item-card">
               <img
-                src={resolveImageUrl(item.image)}
+                src={resolveImageUrl(item.image, { width: 320 })}
                 alt={item.name}
                 width={300}
                 height={190}

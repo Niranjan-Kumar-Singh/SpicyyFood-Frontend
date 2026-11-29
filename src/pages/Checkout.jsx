@@ -77,7 +77,7 @@ function Checkout() {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     if (name === 'phone' && !/^\d*$/.test(value)) return;
-    if (name === 'name' && /[^a-zA-Z\s]/.test(value)) return;
+    if (name === 'name' && /[^\p{L}\s.'-]/u.test(value)) return;
     setForm((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
@@ -87,7 +87,9 @@ function Checkout() {
   const validateForm = () => {
     const newErrors = {};
     if (!form.name.trim()) newErrors.name = 'Name is required.';
-    else if (!/^[a-zA-Z\s]+$/.test(form.name)) newErrors.name = 'Name must contain only letters.';
+    else if (!/^[\p{L}\s.'-]+$/u.test(form.name.trim())) {
+      newErrors.name = 'Name can only contain letters, spaces, dots, hyphens, or apostrophes.';
+    }
 
     if (!/^\d{10}$/.test(form.phone)) newErrors.phone = 'Phone must be exactly 10 digits.';
 
@@ -96,8 +98,18 @@ function Checkout() {
       else if (!/^\d+$/.test(form.tableNumber)) newErrors.tableNumber = 'Table must be a valid number.';
     }
 
-    if (orderType === 'takeaway' && !form.pickupTime.trim()) {
-      newErrors.pickupTime = 'Pickup time is required.';
+    if (orderType === 'takeaway') {
+      if (!form.pickupTime.trim()) {
+        newErrors.pickupTime = 'Pickup time is required.';
+      } else {
+        const [hh, mm] = form.pickupTime.split(':').map(Number);
+        const now = new Date();
+        const selected = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+        // Allow at least 5 minutes earlier edge case, reject clearly past times today
+        if (selected.getTime() < now.getTime() - 5 * 60000) {
+          newErrors.pickupTime = 'Please choose an upcoming pickup time today (or pick a preset).';
+        }
+      }
     }
 
     if (!form.paymentMethod) {
@@ -123,7 +135,7 @@ function Checkout() {
         paymentMethod: form.paymentMethod,
       };
 
-      await apiClient.post('/orders/checkout', orderData);
+      const res = await apiClient.post('/orders/checkout', orderData);
       updatePreferences({
         lastOrderType: orderType,
         lastTableNumber: orderType === 'dinein' ? form.tableNumber : preferences.lastTableNumber,
@@ -131,7 +143,7 @@ function Checkout() {
       });
       dispatch(resetCart());
       toast.success('Order placed successfully!');
-      navigate('/orders');
+      navigate('/orders', { state: { justPlaced: res.data?.order || true } });
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to place order. Please try again.');
     } finally {
