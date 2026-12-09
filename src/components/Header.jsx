@@ -62,8 +62,8 @@ function Header() {
   const searchBoxMobileRef = useRef(null);
 
   useEffect(() => {
+    dispatch(fetchCart());
     if (user) {
-      dispatch(fetchCart());
       apiClient
         .get('/orders')
         .then((res) => {

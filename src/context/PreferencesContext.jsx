@@ -37,6 +37,10 @@ export function PreferencesProvider({ children }) {
       root.setAttribute('data-theme', 'light');
       root.style.colorScheme = 'light';
     }
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', preferences.darkMode ? '#0f0e0d' : '#fbf8f3');
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
     } catch (error) {

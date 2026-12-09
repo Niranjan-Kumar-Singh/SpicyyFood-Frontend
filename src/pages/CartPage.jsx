@@ -1,14 +1,20 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Spinner } from 'react-bootstrap';
-import { fetchCart } from '../redux/slices/cartSlice';
+import { Button, Badge } from 'react-bootstrap';
+import { FaTrashAlt } from 'react-icons/fa';
+import { toast } from 'react-toastify';
+import { fetchCart, clearCartServer } from '../redux/slices/cartSlice';
+import { useUser } from '../context/UserContext';
 import CartList from '../components/CartList';
+import { SkeletonOrderCard } from '../components/SkeletonLoader';
 import '../styles/Cart.css';
 
 const CartPage = () => {
   const dispatch = useDispatch();
+  const { user } = useUser();
   const { items: cartItems, status } = useSelector((state) => state.cart);
+  const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
     dispatch(fetchCart());
@@ -18,14 +24,43 @@ const CartPage = () => {
     ? cartItems.filter((entry) => Boolean(entry?.item))
     : [];
 
+  const handleClearCart = async () => {
+    setClearing(true);
+    try {
+      await dispatch(clearCartServer()).unwrap();
+      toast.info('Cart cleared');
+    } catch {
+      toast.error('Unable to clear cart right now');
+    } finally {
+      setClearing(false);
+    }
+  };
+
   return (
     <div className="cart-page-wrapper">
       <div className="cart-page">
-        <h1>Your Cart</h1>
-        {status === 'loading' && validItems.length === 0 ? (
-          <div className="text-center py-5">
-            <Spinner animation="border" variant="primary" role="status" />
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+          <div className="d-flex align-items-center gap-2 flex-wrap">
+            <h1 className="mb-0">Your Cart</h1>
+            {!user && validItems.length > 0 && (
+              <Badge bg="warning" text="dark">
+                Guest Bag · Sign in at checkout
+              </Badge>
+            )}
           </div>
+          {validItems.length > 0 && (
+            <Button
+              variant="outline-secondary"
+              size="sm"
+              disabled={clearing}
+              onClick={handleClearCart}
+            >
+              <FaTrashAlt aria-hidden="true" /> {clearing ? 'Clearing…' : 'Clear Cart'}
+            </Button>
+          )}
+        </div>
+        {status === 'loading' && validItems.length === 0 ? (
+          <SkeletonOrderCard count={2} />
         ) : validItems.length === 0 ? (
           <div className="empty-cart">
             <h2>Your cart is empty</h2>
@@ -35,7 +70,7 @@ const CartPage = () => {
             </Link>
           </div>
         ) : (
-          <CartList cartItems={validItems} />
+          <CartList cartItems={validItems} isGuest={!user} />
         )}
       </div>
     </div>

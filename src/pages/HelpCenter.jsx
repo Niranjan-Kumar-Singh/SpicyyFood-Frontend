@@ -84,7 +84,7 @@ function HelpCenter() {
           ))}
         </Accordion>
       ) : (
-        <div className="p-4 border rounded text-center text-muted">
+        <div className="empty-section-state">
           No FAQs matched &ldquo;{searchQuery}&rdquo;. Try another keyword or{' '}
           <Link to="/contact">send us a message</Link>.
         </div>

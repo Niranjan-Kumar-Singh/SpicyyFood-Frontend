@@ -15,7 +15,12 @@ import { useUser } from '../context/UserContext';
 import { usePreferences } from '../context/PreferencesContext';
 import { fetchCart, resetCart } from '../redux/slices/cartSlice';
 import { formatPrice } from '../utils/format';
+import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
+import VegBadge from '../components/VegBadge';
+import { SkeletonOrderCard } from '../components/SkeletonLoader';
 import '../styles/Checkout.css';
+
+const SAVED_PM_KEY = 'spicyyfood_payment_methods';
 
 const PAYMENT_OPTIONS = [
   { id: 'UPI', label: 'UPI', icon: FaMobileAlt },
@@ -46,12 +51,22 @@ function Checkout() {
 
   const [orderType, setOrderType] = useState(preferences.lastOrderType || 'dinein');
   const [submitting, setSubmitting] = useState(false);
+  const [savedMethods] = useState(() => {
+    try {
+      const raw = localStorage.getItem(SAVED_PM_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [form, setForm] = useState({
     name: '',
     phone: '',
     tableNumber: preferences.lastTableNumber || '',
     pickupTime: '',
     paymentMethod: preferences.defaultPaymentMethod || 'UPI',
+    specialInstructions: '',
   });
   const [errors, setErrors] = useState({});
 
@@ -133,6 +148,7 @@ function Checkout() {
         name: form.name.trim(),
         phone: form.phone.trim(),
         paymentMethod: form.paymentMethod,
+        specialInstructions: form.specialInstructions.trim() || undefined,
       };
 
       const res = await apiClient.post('/orders/checkout', orderData);
@@ -152,7 +168,12 @@ function Checkout() {
   };
 
   if (userLoading || (cartStatus === 'loading' && cart.length === 0)) {
-    return <div className="checkout-page text-center">Loading checkout…</div>;
+    return (
+      <div className="checkout-page">
+        <h1>Checkout</h1>
+        <SkeletonOrderCard count={2} />
+      </div>
+    );
   }
 
   return (
@@ -174,9 +195,25 @@ function Checkout() {
             <ul className="checkout-list">
               {cart.map((entry) => (
                 <li key={entry.item._id} className="checkout-card">
-                  <div className="item-info">
-                    <span className="item-name">{entry.item.name}</span>
-                    <span className="item-qty tabular-nums">Qty: {entry.quantity}</span>
+                  <div className="checkout-item-left">
+                    <img
+                      src={resolveImageUrl(entry.item.image, { width: 100 })}
+                      alt={entry.item.name}
+                      width={48}
+                      height={48}
+                      className="checkout-item-thumb"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = FALLBACK_DISH_IMAGE;
+                      }}
+                    />
+                    <div className="item-info">
+                      <div className="d-flex align-items-center gap-2">
+                        <VegBadge isVeg={entry.item.isVeg !== false} />
+                        <span className="item-name">{entry.item.name}</span>
+                      </div>
+                      <span className="item-qty tabular-nums">Qty: {entry.quantity}</span>
+                    </div>
                   </div>
                   <div className="item-total tabular-nums">
                     {formatPrice(entry.item.price * entry.quantity, preferences.currency)}
@@ -184,6 +221,17 @@ function Checkout() {
                 </li>
               ))}
             </ul>
+
+            <div className="checkout-breakdown">
+              <div className="checkout-breakdown-row">
+                <span>Subtotal</span>
+                <span className="tabular-nums">{formatPrice(totalAmount, preferences.currency)}</span>
+              </div>
+              <div className="checkout-breakdown-row">
+                <span>Kitchen Packaging &amp; Service</span>
+                <span className="text-success fw-semibold">Complimentary</span>
+              </div>
+            </div>
 
             <div className="checkout-summary">
               <span>Total Payable</span>
@@ -322,7 +370,47 @@ function Checkout() {
             )}
 
             <div className="input-group">
-              <span className="order-label">Payment Method</span>
+              <label htmlFor="checkoutNotes" className="order-label">
+                Kitchen Instructions (Optional)
+              </label>
+              <textarea
+                id="checkoutNotes"
+                name="specialInstructions"
+                rows={2}
+                maxLength={300}
+                placeholder="Extra spicy, less oil, no onions, extra napkins…"
+                className="order-input"
+                value={form.specialInstructions}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, specialInstructions: e.target.value }))
+                }
+              />
+            </div>
+
+            <div className="input-group">
+              <div className="d-flex justify-content-between align-items-center mb-1">
+                <span className="order-label mb-0">Payment Method</span>
+                <Link to="/payment" className="small">
+                  Manage Saved
+                </Link>
+              </div>
+              {savedMethods.length > 0 && (
+                <div className="quick-chip-grid mb-2" aria-label="Saved payment shortcuts">
+                  {savedMethods.slice(0, 3).map((pm) => (
+                    <button
+                      key={pm.id}
+                      type="button"
+                      className={`quick-chip ${form.paymentMethod === pm.type ? 'active' : ''}`}
+                      onClick={() => {
+                        setForm((prev) => ({ ...prev, paymentMethod: pm.type || 'UPI' }));
+                        setErrors((prev) => ({ ...prev, paymentMethod: '' }));
+                      }}
+                    >
+                      {pm.label} · {pm.type}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="payment-tile-grid" role="group" aria-label="Payment method">
                 {PAYMENT_OPTIONS.map((opt) => {
                   const Icon = opt.icon;

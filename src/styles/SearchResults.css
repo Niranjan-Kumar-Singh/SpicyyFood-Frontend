@@ -4,6 +4,15 @@
   padding: 8px 16px 32px;
 }
 
+.search-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
 .search-results-page h1 {
   font-size: clamp(1.75rem, 3vw, 2.3rem);
   font-weight: 800;
@@ -12,7 +21,23 @@
 
 .search-subtitle {
   color: var(--sf-text-muted);
-  margin-bottom: 24px;
+  margin-bottom: 0;
+}
+
+.search-page-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 280px;
+  flex: 1 1 320px;
+  max-width: 440px;
+}
+
+.search-suggestions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
 }
 
 .search-query {

@@ -4,6 +4,7 @@ import UserManagement from './UserManagement';
 import OrderManagement from './OrderManagement';
 import ItemManagement from './ItemManagement';
 import CategoryManagement from './CategoryManagement';
+import SupportInquiries from './SupportInquiries';
 
 const AdminRoutes = () => (
     <div className="admin-content-wrapper">
@@ -13,6 +14,7 @@ const AdminRoutes = () => (
             <Route path="orders" element={<OrderManagement />} />
             <Route path="items" element={<ItemManagement />} />
             <Route path="categories" element={<CategoryManagement />} />
+            <Route path="inquiries" element={<SupportInquiries />} />
         </Routes>
     </div>
 );

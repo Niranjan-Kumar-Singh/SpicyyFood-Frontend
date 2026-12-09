@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 function ScrollProgressBar() {
-  const [progress, setProgress] = useState(0);
+  const fillRef = useRef(null);
 
   useEffect(() => {
     let rafId = null;
@@ -9,7 +9,9 @@ function ScrollProgressBar() {
       const doc = document.documentElement;
       const scrollable = doc.scrollHeight - doc.clientHeight;
       const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-      setProgress(ratio);
+      if (fillRef.current) {
+        fillRef.current.style.transform = `scaleX(${ratio})`;
+      }
       rafId = null;
     };
 
@@ -29,7 +31,7 @@ function ScrollProgressBar() {
 
   return (
     <div className="scroll-progress-track" aria-hidden="true">
-      <div className="scroll-progress-fill" style={{ transform: `scaleX(${progress})` }} />
+      <div ref={fillRef} className="scroll-progress-fill" style={{ transform: 'scaleX(0)' }} />
     </div>
   );
 }

@@ -8,14 +8,16 @@
   flex-direction: column;
   position: relative;
   cursor: pointer;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease,
-    border-color 0.25s ease;
+  transition: transform 200ms var(--sf-ease-out), box-shadow 200ms var(--sf-ease-out),
+    border-color 200ms ease;
 }
 
-.item-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--sf-shadow-3d);
-  border-color: var(--sf-accent) !important;
+@media (hover: hover) and (pointer: fine) {
+  .item-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sf-shadow-3d);
+    border-color: var(--sf-accent) !important;
+  }
 }
 
 .item-card-media {
@@ -38,19 +40,27 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(18, 17, 16, 0.65);
+  backdrop-filter: blur(8px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #57534e;
+  color: #f4f1ea;
   box-shadow: var(--sf-shadow-xs);
   cursor: pointer;
   z-index: 2;
+  transition: transform 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.item-card .favorite-btn:hover {
+  transform: scale(1.08);
+  background: rgba(18, 17, 16, 0.84);
 }
 
 .item-card .favorite-btn.active {
-  color: #dc2626;
+  color: #f87171;
+  background: rgba(18, 17, 16, 0.85);
 }
 
 .item-card-body {

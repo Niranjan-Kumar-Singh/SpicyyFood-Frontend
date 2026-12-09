@@ -9,7 +9,7 @@ import { usePreferences } from '../context/PreferencesContext';
 import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
 import { formatPrice } from '../utils/format';
 
-const CartList = ({ cartItems }) => {
+const CartList = ({ cartItems, isGuest = false }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { preferences } = usePreferences();
@@ -124,7 +124,7 @@ const CartList = ({ cartItems }) => {
           className="checkout-btn"
           onClick={() => navigate('/checkout')}
         >
-          Proceed to Checkout
+          {isGuest ? 'Sign In & Checkout' : 'Proceed to Checkout'}
         </button>
       </div>
     </>
@@ -132,6 +132,7 @@ const CartList = ({ cartItems }) => {
 };
 
 CartList.propTypes = {
+  isGuest: PropTypes.bool,
   cartItems: PropTypes.arrayOf(
     PropTypes.shape({
       item: PropTypes.shape({

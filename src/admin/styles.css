@@ -114,6 +114,13 @@
 }
 
 .admin-shell table {
+  --bs-table-bg: var(--sf-surface);
+  --bs-table-color: var(--sf-text);
+  --bs-table-border-color: var(--sf-border);
+  --bs-table-striped-bg: var(--sf-surface-muted);
+  --bs-table-striped-color: var(--sf-text);
+  --bs-table-hover-bg: var(--sf-accent-soft);
+  --bs-table-hover-color: var(--sf-text);
   border-color: var(--sf-border);
   color: var(--sf-text);
 }
@@ -121,16 +128,96 @@
 .admin-shell table th {
   background-color: var(--sf-surface-muted) !important;
   color: var(--sf-text) !important;
+  border-color: var(--sf-border) !important;
   font-weight: 700;
   text-align: center;
   vertical-align: middle;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .admin-shell table td {
   background-color: var(--sf-surface) !important;
   color: var(--sf-text) !important;
+  border-color: var(--sf-border) !important;
   text-align: center;
   vertical-align: middle;
+}
+
+.admin-shell table.table-striped > tbody > tr:nth-of-type(odd) > td {
+  background-color: var(--sf-surface-elevated) !important;
+}
+
+.admin-shell table.table-hover > tbody > tr:hover > td {
+  background-color: var(--sf-accent-soft) !important;
+}
+
+.admin-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 11px;
+  border-radius: var(--sf-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.admin-status-pill.pending {
+  background-color: var(--sf-warning-soft);
+  color: var(--sf-warning);
+}
+
+.admin-status-pill.processing,
+.admin-status-pill.shipped {
+  background-color: var(--sf-info-soft);
+  color: var(--sf-info);
+}
+
+.admin-status-pill.completed {
+  background-color: var(--sf-success-soft);
+  color: var(--sf-success);
+}
+
+.admin-status-pill.canceled {
+  background-color: var(--sf-danger-soft);
+  color: var(--sf-danger);
+}
+
+.admin-action-btn {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: var(--sf-radius-sm);
+  border: 1px solid var(--sf-border-strong);
+  background-color: var(--sf-surface-muted);
+  color: var(--sf-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.admin-action-btn:hover:not(:disabled) {
+  background-color: var(--sf-accent-soft);
+  border-color: var(--sf-accent);
+  color: var(--sf-accent-text);
+}
+
+.admin-action-btn.danger:hover:not(:disabled) {
+  background-color: var(--sf-danger-soft);
+  border-color: var(--sf-danger);
+  color: var(--sf-danger);
+}
+
+.admin-action-btn.success {
+  background-color: var(--sf-success-soft);
+  border-color: color-mix(in srgb, var(--sf-success) 40%, transparent);
+  color: var(--sf-success);
 }
 
 .admin-shell table img {

@@ -29,6 +29,10 @@
   color: var(--sf-accent-text);
 }
 
+:root[data-theme='dark'] .help-center .accordion-button::after {
+  filter: invert(1) brightness(180%);
+}
+
 .help-center .accordion-body {
   background-color: var(--sf-surface);
   color: var(--sf-text-secondary);

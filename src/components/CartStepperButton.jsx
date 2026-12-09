@@ -1,16 +1,12 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FaPlus, FaMinus, FaShoppingBag } from 'react-icons/fa';
 import { addToCart, updateCartQuantity, removeFromCart } from '../redux/slices/cartSlice';
-import { useUser } from '../context/UserContext';
 
 function CartStepperButton({ item, label = 'Add', fullWidth = false }) {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { user } = useUser();
   const [busy, setBusy] = useState(false);
 
   const cartItems = useSelector((state) => state.cart?.items || []);
@@ -18,15 +14,15 @@ function CartStepperButton({ item, label = 'Add', fullWidth = false }) {
     ? cartItems.find((c) => (c.item?._id || c.item) === item._id)
     : null;
   const quantity = entry?.quantity || 0;
+  const isSoldOut = item?.isAvailable === false;
 
-  const ensureAuth = () => {
-    if (!user) {
-      toast.info('Please log in to add dishes to your cart.');
-      navigate('/login');
-      return false;
-    }
+  const ensureValidItem = () => {
     if (!item?._id) {
       toast.info('Select this dish from a menu category to order.');
+      return false;
+    }
+    if (isSoldOut) {
+      toast.info(`${item.name} is currently sold out.`);
       return false;
     }
     return true;
@@ -34,10 +30,10 @@ function CartStepperButton({ item, label = 'Add', fullWidth = false }) {
 
   const handleAdd = async (e) => {
     e.stopPropagation();
-    if (!ensureAuth()) return;
+    if (!ensureValidItem()) return;
     setBusy(true);
     try {
-      await dispatch(addToCart({ itemId: item._id, quantity: 1 })).unwrap();
+      await dispatch(addToCart({ itemId: item._id, quantity: 1, itemData: item })).unwrap();
       toast.success(`${item.name} added to cart`);
     } catch (error) {
       toast.error(typeof error === 'string' ? error : 'Could not add item to cart');
@@ -48,7 +44,7 @@ function CartStepperButton({ item, label = 'Add', fullWidth = false }) {
 
   const handleStep = async (e, delta) => {
     e.stopPropagation();
-    if (!ensureAuth()) return;
+    if (!item?._id) return;
     const nextQty = quantity + delta;
     setBusy(true);
     try {
@@ -64,6 +60,19 @@ function CartStepperButton({ item, label = 'Add', fullWidth = false }) {
       setBusy(false);
     }
   };
+
+  if (isSoldOut && quantity === 0) {
+    return (
+      <button
+        type="button"
+        className={`card-add-btn ${fullWidth ? 'w-100' : ''}`}
+        disabled
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span>Sold Out</span>
+      </button>
+    );
+  }
 
   if (quantity > 0) {
     return (
@@ -113,6 +122,7 @@ CartStepperButton.propTypes = {
   item: PropTypes.shape({
     _id: PropTypes.string,
     name: PropTypes.string.isRequired,
+    isAvailable: PropTypes.bool,
   }).isRequired,
   label: PropTypes.string,
   fullWidth: PropTypes.bool,

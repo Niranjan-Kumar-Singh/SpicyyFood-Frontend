@@ -3,6 +3,7 @@ import { Button, Form, Table, Modal, Spinner } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import api from './api';
+import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
 import './styles.css';
 
 const CategoryManagement = () => {
@@ -12,18 +13,22 @@ const CategoryManagement = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [listLoading, setListLoading] = useState(true);
 
   useEffect(() => {
     fetchCategories();
   }, []);
 
   const fetchCategories = async () => {
+    setListLoading(true);
     try {
       const res = await api.get('/categories');
       setCategories(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error('Error loading categories:', err);
       toast.error('Failed to load categories.');
+    } finally {
+      setListLoading(false);
     }
   };
 
@@ -123,41 +128,60 @@ const CategoryManagement = () => {
         </div>
 
         <div className="table-container">
-          <Table striped bordered hover responsive>
-            <thead>
-              <tr>
-                <th>Image</th>
-                <th>Name</th>
-                <th>Items</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {categories.map((category) => (
-                <tr key={category._id}>
-                  <td>
-                    {category.image ? (
-                      <img src={category.image} alt={category.name} width={50} height={50} />
-                    ) : (
-                      'No image'
-                    )}
-                  </td>
-                  <td>{category.name}</td>
-                  <td className="tabular-nums">{category.items?.length ?? 0}</td>
-                  <td>
-                    <div className="d-flex justify-content-center gap-2">
-                      <Button variant="warning" size="sm" onClick={() => openModal(category)}>
-                        Edit
-                      </Button>
-                      <Button variant="danger" size="sm" onClick={() => setDeleteTarget(category)}>
-                        Delete
-                      </Button>
-                    </div>
-                  </td>
+          {listLoading ? (
+            <div className="text-center py-4">
+              <Spinner animation="border" role="status" />
+            </div>
+          ) : (
+            <Table striped bordered hover responsive>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Items</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </Table>
+              </thead>
+              <tbody>
+                {categories.map((category) => (
+                  <tr key={category._id}>
+                    <td>
+                      <img
+                        src={resolveImageUrl(category.image, { width: 100 })}
+                        alt={category.name}
+                        width={50}
+                        height={50}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = FALLBACK_DISH_IMAGE;
+                        }}
+                      />
+                    </td>
+                    <td className="fw-semibold">{category.name}</td>
+                    <td className="tabular-nums">{category.items?.length ?? 0}</td>
+                    <td>
+                      <div className="d-flex justify-content-center gap-2">
+                        <button
+                          type="button"
+                          className="admin-action-btn"
+                          onClick={() => openModal(category)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-action-btn danger"
+                          onClick={() => setDeleteTarget(category)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
         </div>
 
         <Modal show={showModal} onHide={closeModal} centered>

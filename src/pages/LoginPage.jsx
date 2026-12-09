@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaEye, FaEyeSlash, FaFire, FaUtensils, FaClock, FaCheckCircle } from 'react-icons/fa';
 import apiClient from '../api/client';
+import { syncGuestCartToServer } from '../redux/slices/cartSlice';
 import { useUser } from '../context/UserContext';
 import '../styles/LoginPage.css';
 
@@ -13,6 +15,7 @@ const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
   const { handleLogin } = useUser();
 
   const handleSubmit = async (e) => {
@@ -39,8 +42,8 @@ const LoginPage = () => {
       });
 
       handleLogin(response.data);
+      await dispatch(syncGuestCartToServer());
       toast.success(`Welcome back, ${response.data.name}!`);
-      // Redirect back to the page the user tried to visit, or home/admin
       const from = location.state?.from?.pathname;
       if (from && from !== '/login') {
         navigate(from, { replace: true });
@@ -56,10 +59,38 @@ const LoginPage = () => {
 
   return (
     <div className="auth-page-wrapper">
-      <div className="login-container">
-        <h1>Welcome Back</h1>
-        <p className="auth-subtitle">Sign in to order and track your meals</p>
-        <form onSubmit={handleSubmit} className="login-form">
+      <div className="auth-split-shell">
+        <aside className="auth-brand-panel">
+          <div className="auth-brand-top">
+            <div className="auth-brand-mark" translate="no">
+              <FaFire aria-hidden="true" />
+              <span>SpicyyFood</span>
+            </div>
+            <h2>Fresh from Our Open Hearth</h2>
+            <p>
+              Sign in to sync your table bag, customize dishes for the chef, and track every order live.
+            </p>
+          </div>
+          <ul className="auth-perks-list">
+            <li>
+              <FaUtensils aria-hidden="true" />
+              <span>Table-side Dine-In &amp; Timed Takeaway</span>
+            </li>
+            <li>
+              <FaClock aria-hidden="true" />
+              <span>Real-time kitchen progress &amp; 1-click reorder</span>
+            </li>
+            <li>
+              <FaCheckCircle aria-hidden="true" />
+              <span>Saved UPI, cards, and dining preferences</span>
+            </li>
+          </ul>
+        </aside>
+
+        <div className="login-container">
+          <h1>Welcome Back</h1>
+          <p className="auth-subtitle">Sign in to order and track your meals</p>
+          <form onSubmit={handleSubmit} className="login-form">
           <div className="form-group">
             <label htmlFor="loginEmail">Email</label>
             <input
@@ -105,10 +136,14 @@ const LoginPage = () => {
         </form>
 
         <p className="register-link">
-          Don&rsquo;t have an account? <Link to="/register">Create Account</Link>
+          Don&rsquo;t have an account?{' '}
+          <Link to="/register" state={location.state}>
+            Create Account
+          </Link>
         </p>
       </div>
     </div>
+  </div>
   );
 };
 

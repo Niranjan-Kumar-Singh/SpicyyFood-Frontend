@@ -1,4 +1,5 @@
 import { Container, Row, Col, Image } from 'react-bootstrap';
+import Tilt3DCard from '../components/Tilt3DCard';
 import RestaurantImage from '../assets/images/restaurantImage.jpg';
 import ChefImage from '../assets/images/myPhoto.jpg';
 import '../styles/AboutUs.css';
@@ -28,27 +29,31 @@ const AboutUs = () => {
           </p>
         </Col>
         <Col md={6}>
-          <Image
-            src={RestaurantImage}
-            alt="SpicyyFood dining room"
-            width={560}
-            height={380}
-            fluid
-            rounded
-          />
+          <Tilt3DCard maxTilt={5}>
+            <Image
+              src={RestaurantImage}
+              alt="SpicyyFood dining room"
+              width={560}
+              height={380}
+              fluid
+              className="rounded-4 shadow"
+            />
+          </Tilt3DCard>
         </Col>
       </Row>
 
       <Row className="align-items-center mb-5 g-4">
         <Col md={6} className="order-2 order-md-1">
-          <Image
-            src={ChefImage}
-            alt="SpicyyFood founder and culinary lead"
-            width={560}
-            height={380}
-            fluid
-            rounded
-          />
+          <Tilt3DCard maxTilt={5}>
+            <Image
+              src={ChefImage}
+              alt="SpicyyFood founder and culinary lead"
+              width={560}
+              height={380}
+              fluid
+              className="rounded-4 shadow"
+            />
+          </Tilt3DCard>
         </Col>
         <Col md={6} className="order-1 order-md-2">
           <h2>Behind the Kitchen</h2>

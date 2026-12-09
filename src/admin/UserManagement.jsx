@@ -7,6 +7,9 @@ import './styles.css';
 
 const UserManagement = () => {
   const [users, setUsers] = useState([]);
+  const [listLoading, setListLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState('all');
   const [selectedUser, setSelectedUser] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -14,11 +17,14 @@ const UserManagement = () => {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   const fetchUsers = async () => {
+    setListLoading(true);
     try {
       const res = await api.get('/users/all');
       setUsers(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to fetch users.');
+    } finally {
+      setListLoading(false);
     }
   };
 
@@ -41,6 +47,7 @@ const UserManagement = () => {
     const updatedData = {
       name: selectedUser.name,
       email: selectedUser.email,
+      phone: selectedUser.phone,
       isAdmin: selectedUser.isAdmin,
     };
 
@@ -78,6 +85,20 @@ const UserManagement = () => {
     }
   };
 
+  const filteredUsers = users.filter((u) => {
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      (u.name || '').toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q) ||
+      (u.phone || '').includes(q);
+    const matchesRole =
+      roleFilter === 'all' ||
+      (roleFilter === 'admin' && u.isAdmin) ||
+      (roleFilter === 'customer' && !u.isAdmin);
+    return matchesSearch && matchesRole;
+  });
+
   return (
     <div className="admin-shell">
       <div className="admin-dashboard">
@@ -88,38 +109,75 @@ const UserManagement = () => {
           </Link>
         </div>
 
+        <div className="admin-filter-bar mb-3">
+          <Form.Control
+            type="search"
+            aria-label="Search users by name, email, or phone"
+            placeholder="Search by name, email, or phone…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <Form.Select
+            aria-label="Filter users by role"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+          >
+            <option value="all">All Roles</option>
+            <option value="admin">Admins</option>
+            <option value="customer">Customers</option>
+          </Form.Select>
+        </div>
+
         <div className="table-container">
-          <Table striped bordered hover responsive>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Role</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((user) => (
-                <tr key={user._id}>
-                  <td>{user.name}</td>
-                  <td>{user.email}</td>
-                  <td className="tabular-nums">{user.phone || '—'}</td>
-                  <td>{user.isAdmin ? 'Admin' : 'Customer'}</td>
-                  <td>
-                    <div className="d-flex justify-content-center gap-2">
-                      <Button variant="warning" size="sm" onClick={() => openModal(user)}>
-                        Edit
-                      </Button>
-                      <Button variant="danger" size="sm" onClick={() => setDeleteTarget(user)}>
-                        Delete
-                      </Button>
-                    </div>
-                  </td>
+          {listLoading ? (
+            <div className="text-center py-4">
+              <Spinner animation="border" role="status" />
+            </div>
+          ) : (
+            <Table striped bordered hover responsive>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Role</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </Table>
+              </thead>
+              <tbody>
+                {filteredUsers.map((user) => (
+                  <tr key={user._id}>
+                    <td className="fw-semibold">{user.name}</td>
+                    <td>{user.email}</td>
+                    <td className="tabular-nums">{user.phone || '—'}</td>
+                    <td>
+                      <span className={`admin-status-pill ${user.isAdmin ? 'processing' : 'completed'}`}>
+                        {user.isAdmin ? 'Admin' : 'Customer'}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="d-flex justify-content-center gap-2">
+                        <button
+                          type="button"
+                          className="admin-action-btn"
+                          onClick={() => openModal(user)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-action-btn danger"
+                          onClick={() => setDeleteTarget(user)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
         </div>
 
         <Modal show={showModal} onHide={closeModal} centered>
@@ -144,6 +202,14 @@ const UserManagement = () => {
                   value={selectedUser?.email || ''}
                   onChange={(e) => setSelectedUser({ ...selectedUser, email: e.target.value })}
                   required
+                />
+              </Form.Group>
+              <Form.Group controlId="userPhone" className="mt-3">
+                <Form.Label>Phone</Form.Label>
+                <Form.Control
+                  type="tel"
+                  value={selectedUser?.phone || ''}
+                  onChange={(e) => setSelectedUser({ ...selectedUser, phone: e.target.value })}
                 />
               </Form.Group>
               <Form.Group controlId="userIsAdmin" className="mt-3">

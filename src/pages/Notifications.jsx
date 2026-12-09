@@ -1,13 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Container, Card, Spinner, Badge } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { FaBell, FaCheckCircle, FaClock, FaTimesCircle } from 'react-icons/fa';
+import { FaBell, FaCheckCircle, FaClock, FaTimesCircle, FaCheckDouble } from 'react-icons/fa';
 import apiClient from '../api/client';
+import { SkeletonOrderCard } from '../components/SkeletonLoader';
 import { formatDateTime } from '../utils/format';
+import '../styles/Notifications.css';
+
+const READ_IDS_KEY = 'sf_read_notifications';
 
 function Notifications() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [readIds, setReadIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem(READ_IDS_KEY);
+      return saved ? new Set(JSON.parse(saved)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
 
   useEffect(() => {
     let active = true;
@@ -27,64 +38,96 @@ function Notifications() {
     };
   }, []);
 
+  const markAllRead = () => {
+    const next = new Set([...readIds, ...orders.map((o) => o._id || o.id)]);
+    setReadIds(next);
+    try {
+      localStorage.setItem(READ_IDS_KEY, JSON.stringify([...next]));
+    } catch {
+      // Ignore storage error
+    }
+  };
+
   const renderIcon = (status) => {
-    if (status === 'completed') return <FaCheckCircle className="text-success" aria-hidden="true" />;
-    if (status === 'canceled') return <FaTimesCircle className="text-danger" aria-hidden="true" />;
-    return <FaClock className="text-warning" aria-hidden="true" />;
+    if (status === 'completed') {
+      return (
+        <span className="notification-icon-wrap completed">
+          <FaCheckCircle aria-hidden="true" />
+        </span>
+      );
+    }
+    if (status === 'canceled') {
+      return (
+        <span className="notification-icon-wrap canceled">
+          <FaTimesCircle aria-hidden="true" />
+        </span>
+      );
+    }
+    return (
+      <span className="notification-icon-wrap active">
+        <FaClock aria-hidden="true" />
+      </span>
+    );
   };
 
   return (
-    <Container className="py-4" style={{ maxWidth: '820px', marginTop: '88px' }}>
-      <div className="d-flex align-items-center justify-content-between mb-4">
-        <h1 className="h2 mb-0 d-flex align-items-center gap-2">
+    <div className="notifications-page">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <h1 className="d-flex align-items-center gap-2">
           <FaBell aria-hidden="true" /> Notifications
         </h1>
-        <Link to="/orders" className="btn btn-outline-primary btn-sm">
-          View All Orders
-        </Link>
+        <div className="d-flex align-items-center gap-2">
+          {orders.length > 0 && (
+            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={markAllRead}>
+              <FaCheckDouble aria-hidden="true" /> Mark All Read
+            </button>
+          )}
+          <Link to="/orders" className="btn btn-outline-primary btn-sm">
+            View Orders
+          </Link>
+        </div>
       </div>
 
       {loading ? (
-        <div className="text-center py-5">
-          <Spinner animation="border" variant="primary" role="status" />
-        </div>
+        <SkeletonOrderCard count={3} />
       ) : orders.length === 0 ? (
-        <Card className="p-4 text-center">
-          <p className="mb-2">No order updates yet.</p>
-          <Link to="/#categories" className="btn btn-primary mx-auto">
+        <div className="empty-section-state">
+          <p className="mb-3">No order updates yet.</p>
+          <Link to="/#categories" className="btn btn-primary">
             Browse Menu
           </Link>
-        </Card>
+        </div>
       ) : (
-        <div className="d-flex flex-column gap-3">
+        <div className="notifications-list">
           {orders.map((order) => {
             const id = order._id || order.id;
             const shortId = id ? String(id).slice(-6).toUpperCase() : 'ORDER';
+            const normalizedStatus = (order.status || 'pending').toLowerCase();
+            const isUnread = !readIds.has(id) && normalizedStatus !== 'completed' && normalizedStatus !== 'canceled';
             return (
-              <Card key={id} className="p-3">
-                <div className="d-flex align-items-start justify-content-between gap-3">
-                  <div className="d-flex align-items-start gap-3">
-                    <div className="fs-4 mt-1">{renderIcon(order.status)}</div>
-                    <div>
-                      <div className="fw-semibold">
-                        Order #{shortId} — Status: <span className="text-capitalize">{order.status}</span>
-                      </div>
-                      <div className="small text-muted">
-                        {order.orderItems?.length || 0} item(s) · {order.orderType} ·{' '}
-                        {formatDateTime(order.createdAt)}
-                      </div>
+              <div key={id} className={`notification-card ${isUnread ? 'unread' : ''}`}>
+                <div className="d-flex align-items-center gap-3 min-w-0">
+                  {renderIcon(normalizedStatus)}
+                  <div className="min-w-0">
+                    <div className="fw-bold">
+                      Order #{shortId} — Status:{' '}
+                      <span className="text-capitalize">{normalizedStatus === 'shipped' ? 'Ready' : order.status}</span>
+                    </div>
+                    <div className="notification-meta tabular-nums">
+                      {order.orderItems?.length || 0} item(s) &middot; {order.orderType} &middot;{' '}
+                      {formatDateTime(order.createdAt)}
                     </div>
                   </div>
-                  <Badge bg="secondary" className="text-capitalize">
-                    {order.status}
-                  </Badge>
                 </div>
-              </Card>
+                <span className={`notification-pill ${normalizedStatus}`}>
+                  {normalizedStatus === 'shipped' ? 'Ready' : order.status}
+                </span>
+              </div>
             );
           })}
         </div>
       )}
-    </Container>
+    </div>
   );
 }
 

@@ -43,8 +43,9 @@ function ItemCard({ item, onQuickView }) {
   return (
     <>
       <Tilt3DCard className="h-100" maxTilt={5}>
-        <Card className="item-card h-100 border-0" onClick={openDetails} role="article">
+        <Card className={`item-card h-100 border-0 ${item.isAvailable === false ? 'is-sold-out' : ''}`} onClick={openDetails} role="article">
         <div className="item-card-media">
+          {item.isAvailable === false && <span className="dish-soldout-badge">Sold Out</span>}
           <button
             type="button"
             className={`favorite-btn ${favorite ? 'active' : ''}`}
@@ -104,6 +105,7 @@ ItemCard.propTypes = {
     image: PropTypes.string,
     description: PropTypes.string,
     price: PropTypes.number,
+    isAvailable: PropTypes.bool,
     isVeg: PropTypes.bool,
     spiceLevel: PropTypes.string,
     categoryId: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),

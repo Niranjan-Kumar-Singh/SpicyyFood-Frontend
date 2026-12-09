@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Modal } from 'react-bootstrap';
-import { FaHeart, FaRegHeart, FaTag, FaArrowRight } from 'react-icons/fa';
+import { FaHeart, FaRegHeart, FaTag, FaArrowRight, FaTimes } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { usePreferences } from '../context/PreferencesContext';
 import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
@@ -57,10 +57,12 @@ function DishQuickViewModal({ item, show, onHide }) {
         </button>
         <button
           type="button"
-          className="btn-close quick-view-close"
+          className="quick-view-close"
           aria-label="Close dish preview"
           onClick={onHide}
-        />
+        >
+          <FaTimes aria-hidden="true" />
+        </button>
       </div>
 
       <Modal.Body className="quick-view-body">

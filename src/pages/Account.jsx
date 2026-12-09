@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState } from 'react';
 import { Button, Form, Spinner, InputGroup, Modal } from 'react-bootstrap';
 import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaEye, FaEyeSlash, FaClipboardList, FaHeart, FaCreditCard } from 'react-icons/fa';
 import apiClient from '../api/client';
 import { UserContext } from '../context/UserContext';
 import { resetCart } from '../redux/slices/cartSlice';
@@ -19,7 +19,7 @@ const Account = () => {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
 
-  const { handleUpdateUser, handleLogout } = useContext(UserContext);
+  const { user, handleUpdateUser, handleLogout } = useContext(UserContext);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -111,10 +111,39 @@ const Account = () => {
     }
   };
 
+  const initials = (userData.name || user?.name || 'Diner')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
+
   return (
     <div className="account-page-wrapper">
       <div className="account-page">
-        <h1>Account Details</h1>
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
+          <div className="d-flex align-items-center gap-3">
+            <div className="account-avatar-badge" aria-hidden="true">
+              {initials}
+            </div>
+            <div>
+              <h1 className="mb-1">{userData.name || 'My Account'}</h1>
+              <div className="small text-muted">
+                {userData.email} &middot; {user?.isAdmin ? 'Kitchen Admin' : 'Diner Member'}
+              </div>
+            </div>
+          </div>
+          <div className="d-flex flex-wrap gap-2">
+            <Link to="/orders" className="btn btn-outline-secondary btn-sm">
+              <FaClipboardList aria-hidden="true" /> Orders
+            </Link>
+            <Link to="/favorites" className="btn btn-outline-secondary btn-sm">
+              <FaHeart aria-hidden="true" /> Saved
+            </Link>
+            <Link to="/payment" className="btn btn-outline-secondary btn-sm">
+              <FaCreditCard aria-hidden="true" /> Payments
+            </Link>
+          </div>
+        </div>
         <Form onSubmit={handleUpdateProfile} className="text-start">
           <Form.Group controlId="userName" className="mb-3">
             <Form.Label>Full Name</Form.Label>

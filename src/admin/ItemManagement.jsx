@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import api from './api';
 import { formatPrice } from '../utils/format';
+import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
 import { usePreferences } from '../context/PreferencesContext';
 import './styles.css';
 
@@ -26,6 +27,8 @@ const ItemManagement = () => {
   const [showModal, setShowModal] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [listLoading, setListLoading] = useState(true);
+  const [togglingId, setTogglingId] = useState(null);
   const [categories, setCategories] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredCategory, setFilteredCategory] = useState('');
@@ -37,12 +40,31 @@ const ItemManagement = () => {
   }, []);
 
   const fetchItems = async () => {
+    setListLoading(true);
     try {
       const res = await api.get('/items');
       setItems(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       toast.error('Failed to fetch items.');
       console.error('Error fetching items:', error);
+    } finally {
+      setListLoading(false);
+    }
+  };
+
+  const handleToggleAvailability = async (item) => {
+    const nextAvailable = item.isAvailable === false;
+    setTogglingId(item._id);
+    try {
+      await api.put(`/items/${item._id}`, { isAvailable: nextAvailable });
+      setItems((prev) =>
+        prev.map((i) => (i._id === item._id ? { ...i, isAvailable: nextAvailable } : i))
+      );
+      toast.success(`${item.name} marked ${nextAvailable ? 'In Stock' : 'Sold Out'}`);
+    } catch {
+      toast.error('Could not update availability.');
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -205,56 +227,86 @@ const ItemManagement = () => {
         </InputGroup>
 
         <div className="table-container">
-          <Table striped bordered hover responsive>
-            <thead>
-              <tr>
-                <th>Image</th>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Tags</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filterItems().map((item) => (
-                <tr key={item._id}>
-                  <td>
-                    {item.image ? (
-                      <img src={item.image} alt={item.name} width={50} height={50} />
-                    ) : (
-                      'No image'
-                    )}
-                  </td>
-                  <td>
-                    <div className="fw-semibold">{item.name}</div>
-                    <small className="text-muted">{item.description}</small>
-                  </td>
-                  <td>{item.categoryId?.name || 'Uncategorized'}</td>
-                  <td className="tabular-nums">
-                    {formatPrice(item.price, preferences.currency)}
-                  </td>
-                  <td>
-                    <small>
-                      {item.isVeg !== false ? 'Veg' : 'Non-Veg'}
-                      {item.isBestSeller ? ' · Best Seller' : ''}
-                      {item.isSpecial ? ' · Special' : ''}
-                    </small>
-                  </td>
-                  <td>
-                    <div className="d-flex justify-content-center gap-2">
-                      <Button variant="warning" size="sm" onClick={() => openModal(item)}>
-                        Edit
-                      </Button>
-                      <Button variant="danger" size="sm" onClick={() => setDeleteTarget(item)}>
-                        Delete
-                      </Button>
-                    </div>
-                  </td>
+          {listLoading ? (
+            <div className="text-center py-4">
+              <Spinner animation="border" role="status" />
+            </div>
+          ) : (
+            <Table striped bordered hover responsive>
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Tags</th>
+                  <th>Stock</th>
+                  <th>Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </Table>
+              </thead>
+              <tbody>
+                {filterItems().map((item) => (
+                  <tr key={item._id}>
+                    <td>
+                      <img
+                        src={resolveImageUrl(item.image, { width: 100 })}
+                        alt={item.name}
+                        width={50}
+                        height={50}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = FALLBACK_DISH_IMAGE;
+                        }}
+                      />
+                    </td>
+                    <td>
+                      <div className="fw-semibold">{item.name}</div>
+                      <small className="text-muted">{item.description}</small>
+                    </td>
+                    <td>{item.categoryId?.name || 'Uncategorized'}</td>
+                    <td className="tabular-nums">
+                      {formatPrice(item.price, preferences.currency)}
+                    </td>
+                    <td>
+                      <small>
+                        {item.isVeg !== false ? 'Veg' : 'Non-Veg'} &middot; {item.spiceLevel || 'medium'}
+                        {item.isBestSeller ? ' · Best Seller' : ''}
+                        {item.isSpecial ? ' · Special' : ''}
+                      </small>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className={`admin-action-btn ${item.isAvailable !== false ? 'success' : 'danger'}`}
+                        disabled={togglingId === item._id}
+                        onClick={() => handleToggleAvailability(item)}
+                      >
+                        {item.isAvailable !== false ? 'In Stock' : 'Sold Out'}
+                      </button>
+                    </td>
+                    <td>
+                      <div className="d-flex justify-content-center gap-2">
+                        <button
+                          type="button"
+                          className="admin-action-btn"
+                          onClick={() => openModal(item)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-action-btn danger"
+                          onClick={() => setDeleteTarget(item)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
         </div>
 
         <Modal show={showModal} onHide={closeModal} centered>

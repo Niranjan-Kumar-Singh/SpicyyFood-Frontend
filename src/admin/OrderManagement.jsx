@@ -1,38 +1,71 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Table, Button, Spinner, Modal, Form } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
+import { FaSyncAlt, FaArrowRight } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import api from './api';
 import { usePreferences } from '../context/PreferencesContext';
 import { formatPrice, formatShortDate } from '../utils/format';
 import './styles.css';
 
+const NEXT_STATUS = {
+  pending: { next: 'processing', label: 'Accept & Prep' },
+  processing: { next: 'shipped', label: 'Mark Ready' },
+  shipped: { next: 'completed', label: 'Mark Served' },
+};
+
 const OrdersManagement = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [status, setStatus] = useState('');
   const [updating, setUpdating] = useState(false);
+  const [quickBusyId, setQuickBusyId] = useState(null);
   const [searchOrderID, setSearchOrderID] = useState('');
   const [filteredStatus, setFilteredStatus] = useState('');
   const { preferences } = usePreferences();
 
-  const fetchOrders = async () => {
-    setLoading(true);
+  const fetchOrders = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     try {
       const response = await api.get('/orders/all');
       setOrders(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to fetch orders.');
+      if (!silent) toast.error(error.response?.data?.message || 'Failed to fetch orders.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [fetchOrders]);
+
+  useEffect(() => {
+    if (!autoRefresh) return undefined;
+    const timer = setInterval(() => {
+      fetchOrders({ silent: true });
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [autoRefresh, fetchOrders]);
+
+  const handleQuickAdvance = async (order, nextStatus) => {
+    const id = order._id || order.id;
+    setQuickBusyId(id);
+    try {
+      await api.put(`/orders/${id}/status`, { status: nextStatus });
+      toast.success(`Order #${String(id).slice(-6).toUpperCase()} moved to ${nextStatus}`);
+      setOrders((prev) =>
+        prev.map((o) => ((o._id || o.id) === id ? { ...o, status: nextStatus } : o))
+      );
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to update status.');
+    } finally {
+      setQuickBusyId(null);
+    }
+  };
 
   const openModal = (order) => {
     setSelectedOrder(order);
@@ -78,10 +111,26 @@ const OrdersManagement = () => {
     <div className="admin-shell">
       <div className="admin-dashboard">
         <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-          <h1 className="mb-0">Manage Orders</h1>
-          <Link to="/admin" className="btn btn-outline-secondary btn-sm">
-            &larr; Dashboard
-          </Link>
+          <h1 className="mb-0">Kitchen Order Board</h1>
+          <div className="d-flex align-items-center gap-2 flex-wrap">
+            <Form.Check
+              type="switch"
+              id="adminLiveRefresh"
+              label="Live (15s)"
+              checked={autoRefresh}
+              onChange={(e) => setAutoRefresh(e.target.checked)}
+            />
+            <button
+              type="button"
+              className="admin-action-btn"
+              onClick={() => fetchOrders()}
+            >
+              <FaSyncAlt aria-hidden="true" /> Refresh
+            </button>
+            <Link to="/admin" className="btn btn-outline-secondary btn-sm">
+              &larr; Dashboard
+            </Link>
+          </div>
         </div>
 
         <div className="admin-filter-bar mb-3">
@@ -115,9 +164,9 @@ const OrdersManagement = () => {
             <Table striped bordered hover responsive>
               <thead>
                 <tr>
-                  <th>Order ID</th>
+                  <th>Order</th>
                   <th>Customer</th>
-                  <th>Type</th>
+                  <th>Fulfillment</th>
                   <th>Status</th>
                   <th>Total</th>
                   <th>Date</th>
@@ -127,20 +176,62 @@ const OrdersManagement = () => {
               <tbody>
                 {filterOrders().map((order) => {
                   const id = order._id || order.id;
+                  const normalizedStatus = (order.status || 'pending').toLowerCase();
+                  const nextAction = NEXT_STATUS[normalizedStatus];
                   return (
                     <tr key={id}>
-                      <td className="tabular-nums">#{String(id).slice(-6).toUpperCase()}</td>
-                      <td>{order.user?.name || order.customerName || 'Guest'}</td>
-                      <td className="text-capitalize">{order.orderType}</td>
-                      <td className="text-capitalize">{order.status}</td>
-                      <td className="tabular-nums">
+                      <td className="tabular-nums fw-bold">#{String(id).slice(-6).toUpperCase()}</td>
+                      <td>
+                        <div>{order.user?.name || order.customerName || 'Guest'}</div>
+                        {(order.customerPhone || order.user?.phone) && (
+                          <small className="text-muted tabular-nums">
+                            {order.customerPhone || order.user?.phone}
+                          </small>
+                        )}
+                      </td>
+                      <td>
+                        <div className="text-capitalize fw-semibold">
+                          {order.orderType}
+                          {order.tableNumber ? ` · T${order.tableNumber}` : ''}
+                          {order.pickupTime ? ` · ${order.pickupTime}` : ''}
+                        </div>
+                        <small className="text-muted">{order.paymentMethod}</small>
+                        {order.specialInstructions && (
+                          <div className="small fst-italic text-warning">
+                            Note: {order.specialInstructions}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        <span className={`admin-status-pill ${normalizedStatus}`}>
+                          {normalizedStatus === 'shipped' ? 'Ready' : normalizedStatus}
+                        </span>
+                      </td>
+                      <td className="tabular-nums fw-bold">
                         {formatPrice(order.totalPrice, preferences.currency)}
                       </td>
                       <td>{formatShortDate(order.createdAt)}</td>
                       <td>
-                        <Button variant="primary" size="sm" onClick={() => openModal(order)}>
-                          Manage
-                        </Button>
+                        <div className="d-flex justify-content-center gap-2 flex-wrap">
+                          {nextAction && (
+                            <button
+                              type="button"
+                              className="admin-action-btn success"
+                              disabled={quickBusyId === id}
+                              onClick={() => handleQuickAdvance(order, nextAction.next)}
+                            >
+                              {quickBusyId === id ? 'Saving…' : nextAction.label}{' '}
+                              <FaArrowRight aria-hidden="true" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="admin-action-btn"
+                            onClick={() => openModal(order)}
+                          >
+                            Details
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

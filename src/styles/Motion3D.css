@@ -1,4 +1,4 @@
-/* 3D Perspective Depth & GPU-Composited Scroll Reveal Animations */
+/* GPU-Composited Motion System (Emil Kowalski Craft Standards) */
 
 .scroll-progress-track {
   position: fixed;
@@ -16,44 +16,31 @@
   width: 100%;
   transform-origin: 0% 50%;
   background: linear-gradient(90deg, var(--sf-gold) 0%, var(--sf-accent) 60%, #f97316 100%);
-  transition: transform 0.08s linear;
+  transition: transform 80ms linear;
 }
 
-/* Scroll-triggered 3D Entrance */
+/* Scroll-triggered Entrance (sub-300ms exponential ease-out, never scale(0)) */
 .reveal-3d {
   opacity: 0;
-  transform: perspective(1000px) translateY(24px) rotateX(6deg) scale(0.97);
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  transform: perspective(1000px) translateY(14px) scale(0.975);
+  transition: opacity 260ms var(--sf-ease-out),
+    transform 280ms var(--sf-ease-out);
 }
 
 .reveal-3d.is-visible {
   opacity: 1;
-  transform: perspective(1000px) translateY(0) rotateX(0deg) scale(1);
+  transform: perspective(1000px) translateY(0) scale(1);
 }
 
-/* Interactive 3D Tilt Wrapper */
+/* Interactive 3D Tilt Wrapper — GPU-only transform, gated press feedback on touch */
 .tilt-3d-card {
   transform-style: preserve-3d;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-  will-change: transform;
+  transition: transform 180ms var(--sf-ease-out);
 }
 
 @media (hover: none) {
   .tilt-3d-card:active {
     transform: scale(0.98) !important;
-  }
-}
-
-/* Gentle 3D Ambient Float for Hero Elements */
-@keyframes float3d {
-  0%,
-  100% {
-    transform: translateY(0px) translateZ(36px);
-  }
-  50% {
-    transform: translateY(-7px) translateZ(46px);
   }
 }
 
@@ -85,10 +72,20 @@
   animation: pulseRing 2.2s infinite;
 }
 
+/* Reduced motion keeps gentle opacity feedback without movement */
 @media (prefers-reduced-motion: reduce) {
   .reveal-3d {
+    transform: none;
+    transition: opacity 180ms ease;
+  }
+
+  .reveal-3d.is-visible {
     opacity: 1;
     transform: none;
+  }
+
+  .tilt-3d-card {
+    transition: none;
   }
 
   .live-dot::after {

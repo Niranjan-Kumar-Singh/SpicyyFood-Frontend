@@ -15,9 +15,24 @@
 }
 
 .account-page h1 {
-  font-size: 1.85rem;
+  font-size: 1.55rem;
   font-weight: 800;
-  margin-bottom: 24px;
+  margin-bottom: 0;
+}
+
+.account-avatar-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sf-accent) 0%, var(--sf-gold) 100%);
+  color: #ffffff;
+  font-family: var(--sf-font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .danger-zone {

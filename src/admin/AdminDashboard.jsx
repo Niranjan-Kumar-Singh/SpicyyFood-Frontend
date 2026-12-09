@@ -8,6 +8,7 @@ import {
   FaUsers,
   FaLayerGroup,
   FaClock,
+  FaEnvelope,
 } from 'react-icons/fa';
 import apiClient from './api';
 import { formatPrice } from '../utils/format';
@@ -50,8 +51,10 @@ const AdminDashboard = () => {
                 <div className="admin-kpi-icon">
                   <FaClipboardList aria-hidden="true" />
                 </div>
-                <div className="admin-kpi-label">Total Orders</div>
-                <div className="admin-kpi-value tabular-nums">{stats.totalOrders}</div>
+                <div className="admin-kpi-label">Orders (Today / All)</div>
+                <div className="admin-kpi-value tabular-nums">
+                  {stats.todayOrders ?? 0} / {stats.totalOrders}
+                </div>
               </Card>
             </Col>
             <Col sm={6} lg={3}>
@@ -59,8 +62,13 @@ const AdminDashboard = () => {
                 <div className="admin-kpi-icon warning">
                   <FaClock aria-hidden="true" />
                 </div>
-                <div className="admin-kpi-label">Active Orders</div>
-                <div className="admin-kpi-value tabular-nums">{stats.pendingOrders}</div>
+                <div className="admin-kpi-label">Active Queue (Dine / Takeaway)</div>
+                <div className="admin-kpi-value tabular-nums">
+                  {stats.pendingOrders}
+                </div>
+                <div className="small text-muted tabular-nums">
+                  Dine-In: {stats.dineInCount ?? 0} &middot; Takeaway: {stats.takeawayCount ?? 0}
+                </div>
               </Card>
             </Col>
             <Col sm={6} lg={3}>
@@ -68,9 +76,12 @@ const AdminDashboard = () => {
                 <div className="admin-kpi-icon success">
                   <FaRupeeSign aria-hidden="true" />
                 </div>
-                <div className="admin-kpi-label">Total Revenue</div>
+                <div className="admin-kpi-label">Revenue (Total)</div>
                 <div className="admin-kpi-value tabular-nums">
                   {formatPrice(stats.totalRevenue, preferences.currency)}
+                </div>
+                <div className="small text-muted tabular-nums">
+                  Today: {formatPrice(stats.todayRevenue ?? 0, preferences.currency)}
                 </div>
               </Card>
             </Col>
@@ -89,32 +100,42 @@ const AdminDashboard = () => {
         ) : null}
 
         <Row className="g-3">
-          <Col sm={6} lg={3}>
+          <Col sm={6} lg={4}>
             <Link to="/admin/orders" className="admin-nav-card">
               <FaClipboardList className="fs-3 mb-2" aria-hidden="true" />
-              <h3>Manage Orders</h3>
-              <p>Review incoming orders and update kitchen statuses.</p>
+              <h3>Kitchen Order Board</h3>
+              <p>Review live orders and advance kitchen status with 1 click.</p>
             </Link>
           </Col>
-          <Col sm={6} lg={3}>
+          <Col sm={6} lg={4}>
             <Link to="/admin/items" className="admin-nav-card">
               <FaUtensils className="fs-3 mb-2" aria-hidden="true" />
               <h3>Manage Items</h3>
-              <p>Add dishes, pricing, veg tags, and specials.</p>
+              <p>Add dishes, pricing, stock availability, veg tags &amp; specials.</p>
             </Link>
           </Col>
-          <Col sm={6} lg={3}>
+          <Col sm={6} lg={4}>
             <Link to="/admin/categories" className="admin-nav-card">
               <FaLayerGroup className="fs-3 mb-2" aria-hidden="true" />
               <h3>Manage Categories</h3>
               <p>Organize menu categories and cover imagery.</p>
             </Link>
           </Col>
-          <Col sm={6} lg={3}>
+          <Col sm={6} lg={6}>
             <Link to="/admin/users" className="admin-nav-card">
               <FaUsers className="fs-3 mb-2" aria-hidden="true" />
               <h3>Manage Users</h3>
-              <p>Inspect accounts and toggle admin access.</p>
+              <p>Search diner accounts, update details, and toggle admin access.</p>
+            </Link>
+          </Col>
+          <Col sm={6} lg={6}>
+            <Link to="/admin/inquiries" className="admin-nav-card">
+              <FaEnvelope className="fs-3 mb-2" aria-hidden="true" />
+              <h3>
+                Customer Inquiries{' '}
+                {stats?.contactCount ? `(${stats.contactCount})` : ''}
+              </h3>
+              <p>Read messages submitted via the public Contact form.</p>
             </Link>
           </Col>
         </Row>

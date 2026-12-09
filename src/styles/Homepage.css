@@ -417,13 +417,15 @@
   text-align: left;
   box-shadow: var(--sf-shadow-sm);
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 200ms var(--sf-ease-out), box-shadow 200ms var(--sf-ease-out), border-color 180ms ease;
 }
 
-.offer-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--sf-shadow-md);
-  border-color: var(--sf-accent);
+@media (hover: hover) and (pointer: fine) {
+  .offer-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sf-shadow-md);
+    border-color: var(--sf-accent);
+  }
 }
 
 .offer-thumb {
@@ -539,14 +541,16 @@
   flex-direction: column;
   justify-content: space-between;
   box-shadow: var(--sf-shadow-sm);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease,
-    border-color 0.25s ease;
+  transition: transform 200ms var(--sf-ease-out), box-shadow 200ms var(--sf-ease-out),
+    border-color 180ms ease;
 }
 
-.testimonial-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--sf-shadow-3d);
-  border-color: var(--sf-accent);
+@media (hover: hover) and (pointer: fine) {
+  .testimonial-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sf-shadow-3d);
+    border-color: var(--sf-accent);
+  }
 }
 
 .testimonial-quote {

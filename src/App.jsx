@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { ToastContainer } from 'react-toastify';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { UserProvider, useUser } from './context/UserContext';
 import { usePreferences } from './context/PreferencesContext';
@@ -61,6 +61,22 @@ ErrorBoundary.propTypes = {
   children: PropTypes.node.isRequired,
 };
 
+function TableQrHandler() {
+  const location = useLocation();
+  const { updatePreferences, preferences } = usePreferences();
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const tableParam = params.get('table')?.trim();
+    if (tableParam && /^\d+$/.test(tableParam) && preferences.lastTableNumber !== tableParam) {
+      updatePreferences({ lastOrderType: 'dinein', lastTableNumber: tableParam });
+      toast.success(`Table #${tableParam} selected for Dine-In ordering`);
+    }
+  }, [location.search, preferences.lastTableNumber, updatePreferences]);
+
+  return null;
+}
+
 function AppContent() {
   const { loading } = useUser();
   const { preferences } = usePreferences();
@@ -86,6 +102,7 @@ function AppContent() {
 
   return (
     <Router>
+      <TableQrHandler />
       <ScrollProgressBar />
       <ScrollToTop />
       <a href="#main-content" className="skip-link">
@@ -148,14 +165,7 @@ function AppContent() {
                   }
                 />
                 <Route path="/settings" element={<Settings />} />
-                <Route
-                  path="/cart"
-                  element={
-                    <ProtectedRoute>
-                      <CartPage />
-                    </ProtectedRoute>
-                  }
-                />
+                <Route path="/cart" element={<CartPage />} />
                 <Route
                   path="/checkout"
                   element={

@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaEye, FaEyeSlash, FaFire, FaUtensils, FaClock, FaCheckCircle } from 'react-icons/fa';
 import apiClient from '../api/client';
+import { syncGuestCartToServer } from '../redux/slices/cartSlice';
 import { useUser } from '../context/UserContext';
 import '../styles/LoginPage.css';
 
@@ -19,6 +21,7 @@ const RegisterPage = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useDispatch();
   const { handleLogin } = useUser();
 
   // Admin registration is hidden — only accessible via ?admin=1 (invite link)
@@ -57,11 +60,17 @@ const RegisterPage = () => {
       });
 
       handleLogin(res.data);
+      await dispatch(syncGuestCartToServer());
 
       toast.success(
         res.data.isAdmin ? 'Admin account created!' : 'Account created successfully!'
       );
-      navigate(res.data.isAdmin ? '/admin' : '/');
+      const from = location.state?.from?.pathname;
+      if (from && from !== '/register' && from !== '/login') {
+        navigate(from, { replace: true });
+      } else {
+        navigate(res.data.isAdmin ? '/admin' : '/');
+      }
     } catch (error) {
       toast.error(error.response?.data?.message || 'Registration failed.');
     } finally {
@@ -71,10 +80,38 @@ const RegisterPage = () => {
 
   return (
     <div className="auth-page-wrapper">
-      <div className="login-container">
-        <h1>Create Account</h1>
-        <p className="auth-subtitle">Join SpicyyFood for faster checkout &amp; order tracking</p>
-        <form onSubmit={handleRegister} className="login-form">
+      <div className="auth-split-shell">
+        <aside className="auth-brand-panel">
+          <div className="auth-brand-top">
+            <div className="auth-brand-mark" translate="no">
+              <FaFire aria-hidden="true" />
+              <span>SpicyyFood</span>
+            </div>
+            <h2>Dine Smarter, Freshly Served</h2>
+            <p>
+              Create your diner profile in seconds to place dine-in table orders or timed takeaways.
+            </p>
+          </div>
+          <ul className="auth-perks-list">
+            <li>
+              <FaUtensils aria-hidden="true" />
+              <span>Any items in your Guest Bag transfer automatically</span>
+            </li>
+            <li>
+              <FaClock aria-hidden="true" />
+              <span>Fast checkout with saved table numbers &amp; UPI</span>
+            </li>
+            <li>
+              <FaCheckCircle aria-hidden="true" />
+              <span>Track live kitchen prep from counter to table</span>
+            </li>
+          </ul>
+        </aside>
+
+        <div className="login-container">
+          <h1>Create Account</h1>
+          <p className="auth-subtitle">Join SpicyyFood for faster checkout &amp; order tracking</p>
+          <form onSubmit={handleRegister} className="login-form">
           <div className="form-group">
             <label htmlFor="regName">Full Name</label>
             <input
@@ -175,10 +212,14 @@ const RegisterPage = () => {
           </button>
         </form>
         <p className="register-link">
-          Already have an account? <Link to="/login">Sign In</Link>
+          Already have an account?{' '}
+          <Link to="/login" state={location.state}>
+            Sign In
+          </Link>
         </p>
       </div>
     </div>
+  </div>
   );
 };
 
