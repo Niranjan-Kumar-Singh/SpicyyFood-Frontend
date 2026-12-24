@@ -6,7 +6,7 @@ const API_ORIGIN = (
 ).replace(/\/+$/, '');
 
 export const FALLBACK_DISH_IMAGE =
-  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400' viewBox='0 0 600 400'><rect width='600' height='400' fill='%23f5efe6'/><circle cx='300' cy='185' r='78' fill='%23ea580c' fill-opacity='0.14'/><text x='300' y='198' text-anchor='middle' font-family='sans-serif' font-size='22' font-weight='700' fill='%239a3412'>SpicyyFood</text><text x='300' y='230' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%2378716c'>Freshly Prepared Dish</text></svg>";
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400' viewBox='0 0 600 400'><rect width='600' height='400' fill='%23ede7dc'/><circle cx='300' cy='185' r='74' fill='%23b8381f' fill-opacity='0.12'/><text x='300' y='198' text-anchor='middle' font-family='sans-serif' font-size='22' font-weight='700' fill='%239b2c17'>SpicyyFood</text><text x='300' y='228' text-anchor='middle' font-family='sans-serif' font-size='14' fill='%23645c54'>Freshly Prepared Dish</text></svg>";
 
 /**
  * Resolve an image URL with optional Cloudinary responsive transforms.

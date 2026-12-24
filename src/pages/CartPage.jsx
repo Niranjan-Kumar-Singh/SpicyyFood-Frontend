@@ -15,6 +15,7 @@ const CartPage = () => {
   const { user } = useUser();
   const { items: cartItems, status } = useSelector((state) => state.cart);
   const [clearing, setClearing] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     dispatch(fetchCart());
@@ -25,9 +26,15 @@ const CartPage = () => {
     : [];
 
   const handleClearCart = async () => {
+    if (!confirmClear) {
+      setConfirmClear(true);
+      setTimeout(() => setConfirmClear(false), 3500);
+      return;
+    }
     setClearing(true);
     try {
       await dispatch(clearCartServer()).unwrap();
+      setConfirmClear(false);
       toast.info('Cart cleared');
     } catch {
       toast.error('Unable to clear cart right now');
@@ -39,7 +46,7 @@ const CartPage = () => {
   return (
     <div className="cart-page-wrapper">
       <div className="cart-page">
-        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
           <div className="d-flex align-items-center gap-2 flex-wrap">
             <h1 className="mb-0">Your Cart</h1>
             {!user && validItems.length > 0 && (
@@ -50,12 +57,13 @@ const CartPage = () => {
           </div>
           {validItems.length > 0 && (
             <Button
-              variant="outline-secondary"
+              variant={confirmClear ? 'danger' : 'outline-secondary'}
               size="sm"
               disabled={clearing}
               onClick={handleClearCart}
             >
-              <FaTrashAlt aria-hidden="true" /> {clearing ? 'Clearing…' : 'Clear Cart'}
+              <FaTrashAlt aria-hidden="true" />{' '}
+              {clearing ? 'Clearing…' : confirmClear ? 'Tap again to clear' : 'Clear Cart'}
             </Button>
           )}
         </div>
@@ -65,7 +73,7 @@ const CartPage = () => {
           <div className="empty-cart">
             <h2>Your cart is empty</h2>
             <p>Explore our freshly prepared dishes and add something delicious.</p>
-            <Link to="/#categories" className="checkout-btn d-inline-block text-decoration-none mt-3">
+            <Link to="/#menu-explorer" className="checkout-btn d-inline-block text-decoration-none mt-3">
               Browse Menu
             </Link>
           </div>

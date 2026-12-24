@@ -10,7 +10,6 @@ import { isItemFavorite, toggleFavoriteItem } from '../utils/favorites';
 import VegBadge from './VegBadge';
 import CartStepperButton from './CartStepperButton';
 import DishQuickViewModal from './DishQuickViewModal';
-import Tilt3DCard from './Tilt3DCard';
 import '../styles/BestSellingCard.css';
 
 function BestSellingCard({ item, onQuickView }) {
@@ -42,15 +41,26 @@ function BestSellingCard({ item, onQuickView }) {
 
   return (
     <>
-      <Tilt3DCard className="h-100" maxTilt={5}>
-        <Card className={`best-selling-card h-100 border-0 ${item.isAvailable === false ? 'is-sold-out' : ''}`} onClick={openDetails} role="article">
+      <Card
+        className={`best-selling-card h-100 border-0 ${item.isAvailable === false ? 'is-sold-out' : ''}`}
+        onClick={openDetails}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openDetails();
+          }
+        }}
+        tabIndex={0}
+        role="article"
+      >
         <div className="best-selling-card-img-wrapper">
           <Card.Img
             variant="top"
             src={resolveImageUrl(item.image, { width: 400 })}
             alt={item.name}
             width={320}
-            height={200}
+            height={210}
             loading="lazy"
             className="best-selling-card-img"
             onError={(e) => {
@@ -58,13 +68,9 @@ function BestSellingCard({ item, onQuickView }) {
               e.currentTarget.src = FALLBACK_DISH_IMAGE;
             }}
           />
-          {item.isAvailable === false ? (
+          {item.isAvailable === false && (
             <span className="dish-soldout-badge">Sold Out</span>
-          ) : item.isSpecial ? (
-            <Badge className="dish-special-badge position-absolute top-0 start-0 m-2">
-              Chef Special
-            </Badge>
-          ) : null}
+          )}
           <button
             type="button"
             className={`favorite-btn ${favorite ? 'active' : ''}`}
@@ -73,15 +79,16 @@ function BestSellingCard({ item, onQuickView }) {
           >
             {favorite ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
           </button>
-          <div className="best-selling-card-overlay">
-            <Card.Title className="best-selling-card-title">{item.name}</Card.Title>
-          </div>
         </div>
 
-        <Card.Body className="d-flex flex-column">
-          <div className="mb-1">
+        <Card.Body className="best-selling-card-body d-flex flex-column">
+          <div className="best-selling-meta-row">
             <VegBadge isVeg={item.isVeg !== false} spiceLevel={item.spiceLevel} />
+            {item.isSpecial && item.isAvailable !== false && (
+              <Badge className="dish-special-badge">Special</Badge>
+            )}
           </div>
+          <Card.Title className="best-selling-card-title">{item.name}</Card.Title>
           <Card.Text className="best-selling-card-description flex-grow-1">
             {item.description || 'Crafted fresh to order with signature spices.'}
           </Card.Text>
@@ -93,7 +100,6 @@ function BestSellingCard({ item, onQuickView }) {
           </div>
         </Card.Body>
       </Card>
-      </Tilt3DCard>
 
       {!onQuickView && (
         <DishQuickViewModal

@@ -11,13 +11,16 @@ import {
   FaTimesCircle,
   FaRedo,
   FaSyncAlt,
+  FaPrint,
 } from 'react-icons/fa';
 import apiClient from '../api/client';
-import { addToCart } from '../redux/slices/cartSlice';
+import { fetchCart } from '../redux/slices/cartSlice';
+import { openQuickBag } from '../utils/bagDrawer';
 import { usePreferences } from '../context/PreferencesContext';
 import { SkeletonOrderCard } from '../components/SkeletonLoader';
 import { formatPrice, formatDateTime } from '../utils/format';
 import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
+import { subscribeOrderStream } from '../utils/orderStream';
 import '../styles/Orders.css';
 
 const capitalize = (str) => (str ? str.charAt(0).toUpperCase() + str.slice(1) : 'N/A');
@@ -65,6 +68,8 @@ const Orders = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [cancelingId, setCancelingId] = useState(null);
   const [reorderingId, setReorderingId] = useState(null);
+  const [printingOrderId, setPrintingOrderId] = useState(null);
+  const [liveState, setLiveState] = useState('reconnecting');
   const [statusFilter, setStatusFilter] = useState('all');
   const { preferences } = usePreferences();
   const dispatch = useDispatch();
@@ -75,9 +80,9 @@ const Orders = () => {
   useEffect(() => {
     if (location.state?.justPlaced) {
       setJustPlacedOrder(location.state.justPlaced);
-      window.history.replaceState({}, document.title);
+      navigate(location.pathname, { replace: true, state: null });
     }
-  }, [location.state]);
+  }, [location.state, location.pathname, navigate]);
 
   const fetchOrders = useCallback(async ({ silent = false } = {}) => {
     try {
@@ -103,14 +108,42 @@ const Orders = () => {
     [orders]
   );
 
-  // Auto-poll active orders every 15s while tracking
+  // Instant SSE live order updates (replaces 15s polling when connected)
   useEffect(() => {
-    if (!hasActiveOrders) return undefined;
+    const unsubscribe = subscribeOrderStream({
+      onStatusChange: (next) => setLiveState(next),
+      onOrderEvent: (event) => {
+        const incoming = event?.order;
+        if (!incoming) return;
+        const incomingId = incoming._id || incoming.id;
+        setOrders((prev) => {
+          const idx = prev.findIndex((o) => (o._id || o.id) === incomingId);
+          if (idx >= 0) {
+            const next = [...prev];
+            next[idx] = { ...next[idx], ...incoming };
+            return next;
+          }
+          return [incoming, ...prev];
+        });
+        if (event.type === 'order.updated' && incoming.status) {
+          const label = DISPLAY_STATUS_LABEL[incoming.status] || capitalize(incoming.status);
+          toast.info(`Order #${String(incomingId).slice(-6).toUpperCase()} is now ${label}`);
+        }
+      },
+    });
+    return unsubscribe;
+  }, []);
+
+  // Fallback polling only if SSE is disconnected while active orders exist
+  useEffect(() => {
+    if (!hasActiveOrders || liveState === 'live') return undefined;
     const timer = setInterval(() => {
-      fetchOrders({ silent: true });
+      if (!document.hidden) {
+        fetchOrders({ silent: true });
+      }
     }, 15000);
     return () => clearInterval(timer);
-  }, [hasActiveOrders, fetchOrders]);
+  }, [hasActiveOrders, liveState, fetchOrders]);
 
   const filteredOrders = useMemo(() => {
     if (statusFilter === 'all') return orders;
@@ -140,6 +173,8 @@ const Orders = () => {
       );
     } catch (error) {
       toast.error(error.response?.data?.message || 'Could not cancel order.');
+      // Refresh live status immediately (e.g. if kitchen just started preparing)
+      fetchOrders({ silent: true });
     } finally {
       setCancelingId(null);
     }
@@ -147,32 +182,35 @@ const Orders = () => {
 
   const handleReorder = async (order) => {
     const orderId = order._id || order.id;
-    const validItems = (order.orderItems || []).filter((oi) => oi.productId);
-    if (validItems.length === 0) {
-      toast.error('Items in this past order are no longer available.');
-      return;
-    }
-
     setReorderingId(orderId);
     try {
-      let addedCount = 0;
-      for (const oi of validItems) {
-        const itemId = oi.productId?._id || oi.productId;
-        if (!itemId) continue;
-        await dispatch(addToCart({ itemId, quantity: oi.quantity || 1 })).unwrap();
-        addedCount += 1;
-      }
-      if (addedCount > 0) {
-        toast.success(`Added ${addedCount} dish${addedCount === 1 ? '' : 'es'} to your cart`);
-        navigate('/checkout');
+      const res = await apiClient.post(`/orders/${orderId}/reorder`);
+      await dispatch(fetchCart());
+      const skipped = res.data?.skippedItems || [];
+      if (skipped.length > 0) {
+        toast.info(`${res.data.message}. Skipped unavailable: ${skipped.join(', ')}`);
       } else {
-        toast.error('Could not add items to cart.');
+        toast.success(res.data?.message || 'Dishes added to your bag');
       }
+      openQuickBag('checkout');
     } catch (error) {
-      toast.error(typeof error === 'string' ? error : 'Failed to reorder items.');
+      toast.error(error.response?.data?.message || 'Failed to reorder items.');
     } finally {
       setReorderingId(null);
     }
+  };
+
+  const handlePrintReceipt = (orderId) => {
+    setPrintingOrderId(orderId);
+    const cleanup = () => {
+      setPrintingOrderId(null);
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    requestAnimationFrame(() => {
+      window.print();
+      setTimeout(cleanup, 1000);
+    });
   };
 
   if (loading) {
@@ -185,9 +223,18 @@ const Orders = () => {
   }
 
   return (
-    <div className="orders-container">
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <h1 className="orders-heading mb-0">My Orders</h1>
+    <div className={`orders-container ${printingOrderId ? 'is-printing-receipt' : ''}`}>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 no-print">
+        <div className="d-flex align-items-center gap-2">
+          <h1 className="orders-heading mb-0">My Orders</h1>
+          <span
+            className={`sf-live-pill ${liveState === 'live' ? 'is-live' : ''}`}
+            aria-live="polite"
+          >
+            <span className="sf-live-dot" aria-hidden="true" />
+            {liveState === 'live' ? 'Live' : 'Syncing'}
+          </span>
+        </div>
         <Button
           variant="outline-secondary"
           size="sm"
@@ -199,7 +246,7 @@ const Orders = () => {
       </div>
 
       {orders.length > 0 && (
-        <div className="menu-filter-pills mb-4" role="tablist" aria-label="Filter orders by status">
+        <div className="menu-filter-pills mb-4 no-print" role="tablist" aria-label="Filter orders by status">
           {[
             { id: 'all', label: `All (${filterCounts.all})` },
             { id: 'active', label: `Active (${filterCounts.active})` },
@@ -221,7 +268,7 @@ const Orders = () => {
       )}
 
       {justPlacedOrder && (
-        <div className="order-celebration-banner" role="status" aria-live="polite">
+        <div className="order-celebration-banner no-print" role="status" aria-live="polite">
           <div className="order-celebration-left">
             <div className="order-celebration-icon">
               <FaCheckCircle aria-hidden="true" />
@@ -266,8 +313,17 @@ const Orders = () => {
             const normalizedStatus = (order.status || 'pending').toLowerCase();
             const activeStep = STEP_INDEX[normalizedStatus] ?? 0;
 
+            const isPrintTarget = printingOrderId === orderId;
+
             return (
-              <div key={orderId || order.createdAt} className="order-card">
+              <div
+                key={orderId || order.createdAt}
+                className={`order-card ${isPrintTarget ? 'print-target' : ''}`}
+              >
+                <div className="print-receipt-brand" aria-hidden="true">
+                  <strong>SpicyyFood</strong>
+                  <span>Salt Lake, Kolkata · Order Receipt</span>
+                </div>
                 <div className="order-header">
                   <div>
                     <span className="label">Order ID: </span>
@@ -346,7 +402,7 @@ const Orders = () => {
                     <span>Subtotal</span>
                   </div>
                   <div className="item-table-body">
-                    {order.orderItems.map((item, idx) => (
+                    {(order.orderItems || []).map((item, idx) => (
                       <div key={item.productId || idx} className="item-row">
                         <span className="item-name d-flex align-items-center gap-2 min-w-0">
                           {item.image && (
@@ -377,9 +433,43 @@ const Orders = () => {
                       {formatPrice(order.totalPrice, preferences.currency)}
                     </span>
                   </div>
+                  {(order.taxAmount > 0 || order.discountAmount > 0) && (
+                    <div className="order-billing-breakdown">
+                      <div>
+                        <span>Subtotal</span>
+                        <span className="tabular-nums">
+                          {formatPrice(order.subtotal ?? order.totalPrice, preferences.currency)}
+                        </span>
+                      </div>
+                      {order.taxAmount > 0 && (
+                        <div>
+                          <span>Taxes</span>
+                          <span className="tabular-nums">
+                            {formatPrice(order.taxAmount, preferences.currency)}
+                          </span>
+                        </div>
+                      )}
+                      {order.discountAmount > 0 && (
+                        <div>
+                          <span>Discount{order.couponCode ? ` (${order.couponCode})` : ''}</span>
+                          <span className="tabular-nums">
+                            -{formatPrice(order.discountAmount, preferences.currency)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
-                <div className="mt-3 d-flex justify-content-end gap-2 flex-wrap">
+                <div className="mt-3 d-flex justify-content-end gap-2 flex-wrap no-print">
+                  <Button
+                    variant="outline-secondary"
+                    size="sm"
+                    onClick={() => handlePrintReceipt(orderId)}
+                  >
+                    <FaPrint aria-hidden="true" className="me-1" />
+                    Print Receipt
+                  </Button>
                   {normalizedStatus === 'pending' && (
                     <Button
                       variant="outline-danger"

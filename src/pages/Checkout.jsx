@@ -13,8 +13,9 @@ import {
 import apiClient from '../api/client';
 import { useUser } from '../context/UserContext';
 import { usePreferences } from '../context/PreferencesContext';
-import { fetchCart, resetCart } from '../redux/slices/cartSlice';
+import { fetchCart, resetCart, removeFromCart } from '../redux/slices/cartSlice';
 import { formatPrice } from '../utils/format';
+import { estimateOrderPricing } from '../utils/pricing';
 import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
 import VegBadge from '../components/VegBadge';
 import { SkeletonOrderCard } from '../components/SkeletonLoader';
@@ -28,6 +29,13 @@ const PAYMENT_OPTIONS = [
   { id: 'Cash', label: 'Cash', icon: FaMoneyBillWave },
   { id: 'Online', label: 'Online', icon: FaGlobe },
 ];
+
+const PAYMENT_HINTS = {
+  Cash: 'Pay cash directly at your table or pickup counter when served.',
+  UPI: 'No saved UPI required — scan the restaurant UPI QR after placing your order.',
+  Card: 'No saved card required — pay by card machine at your table or counter.',
+  Online: 'Our staff will share a payment link or QR when confirming your order.',
+};
 
 const QUICK_TABLES = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
@@ -51,6 +59,9 @@ function Checkout() {
 
   const [orderType, setOrderType] = useState(preferences.lastOrderType || 'dinein');
   const [submitting, setSubmitting] = useState(false);
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [savedMethods] = useState(() => {
     try {
       const raw = localStorage.getItem(SAVED_PM_KEY);
@@ -84,10 +95,30 @@ function Checkout() {
     dispatch(fetchCart());
   }, [dispatch]);
 
-  const totalAmount = cart.reduce(
+  const subtotal = cart.reduce(
     (sum, entry) => sum + entry.item.price * entry.quantity,
     0
   );
+  const pricing = estimateOrderPricing(subtotal, appliedCoupon);
+  const totalAmount = pricing.totalPrice;
+  const hasSoldOut = cart.some((entry) => entry.item.isAvailable === false);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setApplyingCoupon(true);
+    try {
+      const res = await apiClient.post('/orders/validate-coupon', { code, subtotal });
+      setAppliedCoupon(res.data);
+      setCouponInput(res.data.code);
+      toast.success(`Coupon ${res.data.code} applied!`);
+    } catch (err) {
+      setAppliedCoupon(null);
+      toast.error(err.response?.data?.message || 'Invalid coupon code.');
+    } finally {
+      setApplyingCoupon(false);
+    }
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -149,6 +180,7 @@ function Checkout() {
         phone: form.phone.trim(),
         paymentMethod: form.paymentMethod,
         specialInstructions: form.specialInstructions.trim() || undefined,
+        couponCode: appliedCoupon?.code || undefined,
       };
 
       const res = await apiClient.post('/orders/checkout', orderData);
@@ -208,9 +240,19 @@ function Checkout() {
                       }}
                     />
                     <div className="item-info">
-                      <div className="d-flex align-items-center gap-2">
+                      <div className="d-flex align-items-center gap-2 flex-wrap">
                         <VegBadge isVeg={entry.item.isVeg !== false} />
                         <span className="item-name">{entry.item.name}</span>
+                        {entry.item.isAvailable === false && (
+                          <button
+                            type="button"
+                            className="btn btn-outline-danger btn-sm py-0 px-2"
+                            style={{ minHeight: '24px', fontSize: '0.72rem' }}
+                            onClick={() => dispatch(removeFromCart(entry.item._id))}
+                          >
+                            Sold Out · Remove
+                          </button>
+                        )}
                       </div>
                       <span className="item-qty tabular-nums">Qty: {entry.quantity}</span>
                     </div>
@@ -223,12 +265,56 @@ function Checkout() {
             </ul>
 
             <div className="checkout-breakdown">
-              <div className="checkout-breakdown-row">
-                <span>Subtotal</span>
-                <span className="tabular-nums">{formatPrice(totalAmount, preferences.currency)}</span>
+              <div className="input-group input-group-sm mb-2">
+                <input
+                  id="checkoutCoupon"
+                  name="couponCode"
+                  type="text"
+                  autoComplete="off"
+                  className="form-control"
+                  placeholder="Promo code (WELCOME10 / SPICY50)"
+                  aria-label="Promo code"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                />
+                {appliedCoupon ? (
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={() => {
+                      setAppliedCoupon(null);
+                      setCouponInput('');
+                    }}
+                  >
+                    Remove
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary"
+                    disabled={applyingCoupon || !couponInput.trim()}
+                    onClick={handleApplyCoupon}
+                  >
+                    {applyingCoupon ? '…' : 'Apply'}
+                  </button>
+                )}
               </div>
               <div className="checkout-breakdown-row">
-                <span>Kitchen Packaging &amp; Service</span>
+                <span>Subtotal</span>
+                <span className="tabular-nums">{formatPrice(pricing.subtotal, preferences.currency)}</span>
+              </div>
+              {pricing.discountAmount > 0 && (
+                <div className="checkout-breakdown-row text-success fw-semibold">
+                  <span>Discount ({appliedCoupon?.code})</span>
+                  <span className="tabular-nums">-{formatPrice(pricing.discountAmount, preferences.currency)}</span>
+                </div>
+              )}
+              <div className="checkout-breakdown-row">
+                <span>GST (5%)</span>
+                <span className="tabular-nums">{formatPrice(pricing.taxAmount, preferences.currency)}</span>
+              </div>
+              <div className="checkout-breakdown-row">
+                <span>Packaging &amp; Service</span>
                 <span className="text-success fw-semibold">Complimentary</span>
               </div>
             </div>
@@ -248,20 +334,14 @@ function Checkout() {
               <button
                 type="button"
                 className={`order-option ${orderType === 'dinein' ? 'active' : ''}`}
-                onClick={() => {
-                  setOrderType('dinein');
-                  setForm((prev) => ({ ...prev, pickupTime: '' }));
-                }}
+                onClick={() => setOrderType('dinein')}
               >
                 <FaUtensils aria-hidden="true" /> Dine-In
               </button>
               <button
                 type="button"
                 className={`order-option ${orderType === 'takeaway' ? 'active' : ''}`}
-                onClick={() => {
-                  setOrderType('takeaway');
-                  setForm((prev) => ({ ...prev, tableNumber: '' }));
-                }}
+                onClick={() => setOrderType('takeaway')}
               >
                 <FaShoppingBag aria-hidden="true" /> Takeaway
               </button>
@@ -394,7 +474,7 @@ function Checkout() {
                   Manage Saved
                 </Link>
               </div>
-              {savedMethods.length > 0 && (
+              {savedMethods.length > 0 ? (
                 <div className="quick-chip-grid mb-2" aria-label="Saved payment shortcuts">
                   {savedMethods.slice(0, 3).map((pm) => (
                     <button
@@ -409,6 +489,10 @@ function Checkout() {
                       {pm.label} · {pm.type}
                     </button>
                   ))}
+                </div>
+              ) : (
+                <div className="small text-muted mb-2">
+                  No saved card or UPI? No problem — choose any option below and pay when served.
                 </div>
               )}
               <div className="payment-tile-grid" role="group" aria-label="Payment method">
@@ -431,10 +515,19 @@ function Checkout() {
                   );
                 })}
               </div>
+              {PAYMENT_HINTS[form.paymentMethod] && (
+                <div className="small text-muted mt-1">{PAYMENT_HINTS[form.paymentMethod]}</div>
+              )}
               {errors.paymentMethod && <p className="form-error">{errors.paymentMethod}</p>}
             </div>
 
-            <button type="submit" className="place-order-btn w-100" disabled={submitting}>
+            {hasSoldOut && (
+              <p className="form-error mb-2">
+                Please remove sold-out item(s) from your order summary above to place this order.
+              </p>
+            )}
+
+            <button type="submit" className="place-order-btn w-100" disabled={submitting || hasSoldOut}>
               {submitting
                 ? 'Placing Order…'
                 : `Place Order · ${formatPrice(totalAmount, preferences.currency)}`}

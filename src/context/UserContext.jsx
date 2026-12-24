@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { toast } from 'react-toastify';
+import { mergeGuestFavoritesToUser } from '../utils/favorites';
 
 export const UserContext = createContext();
 
@@ -29,6 +30,7 @@ export const UserProvider = ({ children }) => {
     setUser(null);
     localStorage.removeItem('user');
     localStorage.removeItem('token');
+    window.dispatchEvent(new Event('favorites:updated'));
   }, []);
 
   useEffect(() => {
@@ -46,6 +48,7 @@ export const UserProvider = ({ children }) => {
     if (userData?.token) {
       localStorage.setItem('token', userData.token);
     }
+    mergeGuestFavoritesToUser(userData?._id || userData?.id);
   }, []);
 
   const handleUpdateUser = useCallback((updatedUserData) => {

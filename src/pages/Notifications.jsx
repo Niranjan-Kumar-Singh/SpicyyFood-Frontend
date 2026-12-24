@@ -43,6 +43,7 @@ function Notifications() {
     setReadIds(next);
     try {
       localStorage.setItem(READ_IDS_KEY, JSON.stringify([...next]));
+      window.dispatchEvent(new Event('notifications:updated'));
     } catch {
       // Ignore storage error
     }

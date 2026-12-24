@@ -65,7 +65,16 @@ const RegisterPage = () => {
       toast.success(
         res.data.isAdmin ? 'Admin account created!' : 'Account created successfully!'
       );
-      const from = location.state?.from?.pathname;
+      const redirectParam = new URLSearchParams(location.search).get('redirect');
+      const safeRedirect =
+        redirectParam &&
+        redirectParam.startsWith('/') &&
+        !redirectParam.startsWith('//') &&
+        !redirectParam.includes('\\') &&
+        !/[\t\r\n]/.test(redirectParam)
+          ? redirectParam
+          : null;
+      const from = location.state?.from?.pathname || safeRedirect;
       if (from && from !== '/register' && from !== '/login') {
         navigate(from, { replace: true });
       } else {
@@ -164,7 +173,7 @@ const RegisterPage = () => {
                 type={showPassword ? 'text' : 'password'}
                 name="password"
                 autoComplete="new-password"
-                placeholder="At least 6 characters…"
+                placeholder="8+ chars: A–Z, a–z, 0–9, symbol…"
                 value={formData.password}
                 onChange={handleChange}
                 required
@@ -185,6 +194,7 @@ const RegisterPage = () => {
             <input
               type="checkbox"
               id="adminCheckbox"
+              name="registerAsAdmin"
               checked={registerAsAdmin}
               onChange={() => setRegisterAsAdmin((v) => !v)}
             />
@@ -213,7 +223,7 @@ const RegisterPage = () => {
         </form>
         <p className="register-link">
           Already have an account?{' '}
-          <Link to="/login" state={location.state}>
+          <Link to={`/login${location.search || ''}`} state={location.state}>
             Sign In
           </Link>
         </p>

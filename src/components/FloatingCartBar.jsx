@@ -1,8 +1,9 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { FaShoppingBag, FaArrowRight } from 'react-icons/fa';
 import { usePreferences } from '../context/PreferencesContext';
 import { formatPrice } from '../utils/format';
+import { openQuickBag } from '../utils/bagDrawer';
 
 function FloatingCartBar() {
   const location = useLocation();
@@ -27,24 +28,33 @@ function FloatingCartBar() {
   );
 
   return (
-    <div className="floating-cart-wrap" role="region" aria-label="Active cart summary">
+    <div className="floating-cart-wrap" role="region" aria-label="Active bag summary">
       <div className="floating-cart-bar">
-        <Link to="/cart" className="floating-cart-left">
+        <button
+          type="button"
+          className="floating-cart-left"
+          onClick={() => openQuickBag('bag')}
+          aria-label={`Open bag with ${totalQty} item${totalQty === 1 ? '' : 's'}`}
+        >
           <span className="floating-cart-icon">
             <FaShoppingBag aria-hidden="true" />
           </span>
-          <div>
+          <div className="text-start">
             <div className="floating-cart-count tabular-nums">
-              {totalQty} item{totalQty === 1 ? '' : 's'} &middot; View Cart
+              {totalQty} item{totalQty === 1 ? '' : 's'}
             </div>
             <div className="floating-cart-total tabular-nums">
               {formatPrice(totalPrice, preferences.currency)}
             </div>
           </div>
-        </Link>
-        <Link to="/checkout" className="floating-cart-cta">
+        </button>
+        <button
+          type="button"
+          className="floating-cart-cta sf-pressable"
+          onClick={() => openQuickBag('checkout')}
+        >
           Checkout <FaArrowRight aria-hidden="true" />
-        </Link>
+        </button>
       </div>
     </div>
   );

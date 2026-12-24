@@ -1,111 +1,117 @@
-/* SpicyyFood Design System Tokens — Warm Culinary Cream + Midnight Gastronomy */
-
 :root {
-  /* Typography: Editorial Serif Display + Crisp Geometric UI Sans */
-  --sf-font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  --sf-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-
-  /* 60% Canvas */
-  --sf-bg: #fbf8f3;
-  --sf-bg-subtle: #f3ece1;
-
-  /* 30% Surfaces & Warm Hairlines */
+  /* Palette: Chalk & Roasted Tomato (Light) */
+  --sf-bg: #f8f5ef;
   --sf-surface: #ffffff;
-  --sf-surface-elevated: #fffcf7;
-  --sf-surface-muted: #f5eee3;
-  --sf-border: #e6dac8;
-  --sf-border-strong: #d3c2aa;
+  --sf-surface-muted: #ede7dc;
+  --sf-surface-elevated: #fdfbf7;
 
-  /* Espresso Ink Hierarchy */
-  --sf-text: #1e1714;
-  --sf-text-secondary: #463a34;
-  --sf-text-muted: #706259;
+  --sf-text: #1f1b18;
+  --sf-text-secondary: #413a34;
+  --sf-text-muted: #645c54;
 
-  /* 10% Brand Ember Terracotta & Saffron Gold */
-  --sf-accent: #c83e0b;
-  --sf-accent-hover: #a63106;
-  --sf-accent-soft: rgba(200, 62, 11, 0.1);
-  --sf-accent-text: #b83708;
-  --sf-gold: #c98a12;
-  --sf-gold-soft: rgba(201, 138, 18, 0.14);
+  --sf-accent: #b8381f;
+  --sf-accent-hover: #9b2c17;
+  --sf-accent-soft: rgba(184, 56, 31, 0.1);
+  --sf-accent-text: #9b2c17;
+  --sf-accent-ink: #ffffff;
   --sf-on-accent: #ffffff;
 
-  --sf-success: #15803d;
-  --sf-success-soft: #dcfce7;
-  --sf-warning: #b45309;
-  --sf-warning-soft: #fef3c7;
-  --sf-danger: #dc2626;
-  --sf-danger-soft: #fee2e2;
-  --sf-info: #0369a1;
-  --sf-info-soft: #e0f2fe;
+  /* Semantic Status Pairs */
+  --sf-gold: #9a6b16;
+  --sf-gold-soft: rgba(154, 107, 22, 0.12);
+  --sf-veg: #1f6b3a;
+  --sf-nonveg: #b8381f;
+  --sf-success: #1f6b3a;
+  --sf-success-soft: rgba(31, 107, 58, 0.12);
+  --sf-warning: #92580c;
+  --sf-warning-soft: rgba(180, 108, 14, 0.13);
+  --sf-danger: #b42318;
+  --sf-danger-soft: rgba(180, 35, 24, 0.11);
+  --sf-info: #1d5b7a;
+  --sf-info-soft: rgba(29, 91, 122, 0.12);
 
-  /* Radii & Layered 3D Elevation */
+  --sf-border: rgba(31, 27, 24, 0.11);
+  --sf-border-strong: rgba(31, 27, 24, 0.22);
+
+  /* Crisp surface elevation: border OR subtle shadow, never double-stacked */
+  --sf-shadow-xs: 0 1px 2px rgba(31, 27, 24, 0.05);
+  --sf-shadow-sm: 0 2px 8px rgba(31, 27, 24, 0.06);
+  --sf-shadow-md: 0 8px 24px rgba(31, 27, 24, 0.08);
+  --sf-shadow-lg: 0 16px 40px rgba(31, 27, 24, 0.12);
+  --sf-shadow-glow: 0 0 0 3px var(--sf-accent-soft);
+
+  /* Typography: Bricolage Grotesque + Figtree */
+  --sf-font-display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
+  --sf-font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sf-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Geometry */
+  --sf-radius-xs: 6px;
   --sf-radius-sm: 10px;
-  --sf-radius-md: 14px;
-  --sf-radius-lg: 18px;
-  --sf-radius-xl: 24px;
+  --sf-radius-md: 12px;
+  --sf-radius-lg: 16px;
+  --sf-radius-xl: 18px;
   --sf-radius-pill: 999px;
 
-  --sf-shadow-xs: 0 2px 4px rgba(30, 23, 20, 0.05);
-  --sf-shadow-sm: 0 6px 16px -4px rgba(30, 23, 20, 0.08), 0 2px 6px -1px rgba(30, 23, 20, 0.04);
-  --sf-shadow-md: 0 16px 34px -8px rgba(30, 23, 20, 0.14), 0 4px 12px -2px rgba(200, 62, 11, 0.06);
-  --sf-shadow-lg: 0 26px 52px -12px rgba(30, 23, 20, 0.2), 0 8px 20px -4px rgba(200, 62, 11, 0.12);
-  --sf-shadow-3d: 0 20px 44px -8px rgba(30, 23, 20, 0.22), 0 4px 16px -2px rgba(200, 62, 11, 0.1), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
-  --sf-shadow-glow: 0 0 0 3px rgba(200, 62, 11, 0.18), 0 8px 24px rgba(200, 62, 11, 0.2);
+  /* Layout Rhythm */
+  --sf-nav-height: 56px;
+  --sf-bottom-nav-h: 56px;
+  --sf-gutter: 12px;
+  --sf-max-width: 1240px;
+  --sf-container-max: var(--sf-max-width);
 
-  /* Motion Curves (Emil Kowalski standards) */
+  /* Motion (Emil Kowalski Ease-Out) */
   --sf-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --sf-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --sf-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-
-  /* Layout & Bootstrap/Toastify Surface Sync */
-  --sf-nav-height: 68px;
-  --sf-container-max: 1220px;
-  --bs-modal-bg: var(--sf-surface);
-  --bs-modal-color: var(--sf-text);
-  --bs-modal-border-color: var(--sf-border);
-  --toastify-color-light: var(--sf-surface);
-  --toastify-text-color-light: var(--sf-text);
-  --toastify-color-dark: #1a1816;
-  --toastify-text-color-dark: #f4f1ea;
+  --sf-duration-fast: 150ms;
+  --sf-duration-ui: 220ms;
 }
 
-:root[data-theme='dark'] {
-  /* Mood Mode: Deep Basalt + Raw Umber + Champagne Gold + Warm Alabaster */
-  --sf-bg: #0f0e0d;
-  --sf-bg-subtle: #161412;
+@media (min-width: 768px) {
+  :root {
+    --sf-nav-height: 60px;
+    --sf-gutter: 20px;
+  }
+}
 
-  --sf-surface: #1a1816;
-  --sf-surface-elevated: #231f1c;
-  --sf-surface-muted: #211d1a;
-  --sf-border: rgba(229, 197, 136, 0.16);
-  --sf-border-strong: rgba(229, 197, 136, 0.30);
+[data-theme='dark'] {
+  /* Palette: Carbon Bistro (Dark) */
+  --sf-bg: #111110;
+  --sf-surface: #1b1a18;
+  --sf-surface-muted: #252320;
+  --sf-surface-elevated: #282622;
 
-  --sf-text: #f4f1ea;
-  --sf-text-secondary: #d8d0c5;
-  --sf-text-muted: #a89f94;
+  --sf-text: #f3f1ec;
+  --sf-text-secondary: #cdc7bd;
+  --sf-text-muted: #a09b93;
 
-  --sf-accent: #e8591c;
-  --sf-accent-hover: #f97316;
-  --sf-accent-soft: rgba(232, 89, 28, 0.18);
-  --sf-accent-text: #fb923c;
-  --sf-gold: #e5c588;
-  --sf-gold-soft: rgba(229, 197, 136, 0.15);
+  --sf-accent: #e25536;
+  --sf-accent-hover: #ec6a4e;
+  --sf-accent-soft: rgba(226, 85, 54, 0.18);
+  --sf-accent-text: #ff9a82;
+  --sf-accent-ink: #ffffff;
   --sf-on-accent: #ffffff;
 
-  --sf-success: #22c55e;
-  --sf-success-soft: rgba(34, 197, 94, 0.16);
-  --sf-warning: #fbbf24;
-  --sf-warning-soft: rgba(251, 191, 36, 0.16);
-  --sf-danger: #f87171;
-  --sf-danger-soft: rgba(248, 113, 113, 0.16);
-  --sf-info: #38bdf8;
-  --sf-info-soft: rgba(56, 189, 248, 0.16);
+  /* Semantic Status Pairs (WCAG AA on #1b1a18 dark surface) */
+  --sf-gold: #e0b354;
+  --sf-gold-soft: rgba(224, 179, 84, 0.15);
+  --sf-veg: #4cc37a;
+  --sf-nonveg: #f07257;
+  --sf-success: #4cc37a;
+  --sf-success-soft: rgba(76, 195, 122, 0.16);
+  --sf-warning: #f0b44d;
+  --sf-warning-soft: rgba(240, 180, 77, 0.16);
+  --sf-danger: #f97066;
+  --sf-danger-soft: rgba(249, 112, 102, 0.16);
+  --sf-info: #6cb4d8;
+  --sf-info-soft: rgba(108, 180, 216, 0.16);
 
-  --sf-shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.35);
-  --sf-shadow-sm: 0 8px 20px rgba(0, 0, 0, 0.45);
-  --sf-shadow-md: 0 18px 38px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(229, 193, 88, 0.08);
-  --sf-shadow-lg: 0 28px 56px rgba(0, 0, 0, 0.72), 0 0 24px rgba(232, 89, 28, 0.14);
-  --sf-shadow-3d: 0 20px 48px -8px rgba(0, 0, 0, 0.72), 0 4px 20px -2px rgba(232, 89, 28, 0.2), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-  --sf-shadow-glow: 0 0 0 3px rgba(232, 89, 28, 0.28), 0 8px 32px rgba(232, 89, 28, 0.32);
+  --sf-border: rgba(243, 241, 236, 0.1);
+  --sf-border-strong: rgba(243, 241, 236, 0.2);
+
+  --sf-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sf-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.34);
+  --sf-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.44);
+  --sf-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.56);
+  --sf-shadow-glow: 0 0 0 3px var(--sf-accent-soft);
 }

@@ -95,7 +95,10 @@ const SearchResults = () => {
 
         <form className="search-page-form" onSubmit={handleSearchSubmit}>
           <input
+            id="search-page-input"
+            name="q"
             type="search"
+            autoComplete="off"
             value={draftQuery}
             onChange={(e) => setDraftQuery(e.target.value)}
             placeholder="Search biryani, pizza, coffee…"

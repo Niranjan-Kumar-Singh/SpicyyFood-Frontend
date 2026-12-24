@@ -63,7 +63,9 @@ function Legal() {
         <p>
           We collect only the information required to manage your account, save your cart, and
           fulfill your orders (name, email, phone number, and order history). Passwords are
-          securely hashed and never shared with third parties.
+          securely hashed and never shared with third parties. Guest bags and saved payment
+          shortcuts are stored locally in your browser via <code>localStorage</code> and never
+          include full card numbers.
         </p>
       </section>
 

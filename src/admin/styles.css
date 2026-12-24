@@ -1,46 +1,101 @@
 /* Scoped strictly to .admin-shell so admin styles never bleed onto customer pages */
 
 .admin-content-wrapper {
-  max-width: var(--sf-container-max);
+  max-width: var(--sf-max-width);
   margin: 0 auto;
-  padding: 8px 16px 32px;
+  padding: 4px var(--sf-gutter) 24px;
+}
+
+/* Persistent Compact Horizontal Admin Tab Bar */
+.admin-subnav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 0 0 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--sf-border);
+  scrollbar-width: none;
+}
+
+.admin-subnav::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-subnav-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--sf-radius-pill);
+  border: 1px solid var(--sf-border);
+  background-color: var(--sf-surface);
+  color: var(--sf-text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--sf-duration-fast) ease,
+    border-color var(--sf-duration-fast) ease,
+    color var(--sf-duration-fast) ease;
+}
+
+.admin-subnav-tab.active {
+  background-color: var(--sf-accent);
+  border-color: var(--sf-accent);
+  color: var(--sf-accent-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-subnav-tab:hover:not(.active) {
+    border-color: var(--sf-accent);
+    color: var(--sf-accent-text);
+  }
 }
 
 .admin-shell .admin-dashboard {
   background-color: var(--sf-surface);
   border: 1px solid var(--sf-border);
-  border-radius: var(--sf-radius-xl);
-  padding: 28px;
-  box-shadow: var(--sf-shadow-sm);
+  border-radius: var(--sf-radius-md);
+  padding: 16px;
 }
 
 .admin-shell .admin-dashboard h1 {
-  font-size: clamp(1.6rem, 2.8vw, 2.1rem);
-  font-weight: 800;
-  margin-bottom: 6px;
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  font-weight: 700;
+  margin-bottom: 2px;
 }
 
 .admin-kpi-card {
-  padding: 20px;
-  border-radius: var(--sf-radius-lg);
+  padding: 12px 14px;
+  border-radius: var(--sf-radius-md);
   border: 1px solid var(--sf-border);
-  background-color: var(--sf-surface-elevated);
+  background-color: var(--sf-bg);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   height: 100%;
 }
 
+.admin-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .admin-kpi-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--sf-radius-sm);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--sf-radius-xs);
   background-color: var(--sf-accent-soft);
   color: var(--sf-accent-text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
+  font-size: 0.9rem;
+  flex-shrink: 0;
 }
 
 .admin-kpi-icon.warning {
@@ -59,57 +114,92 @@
 }
 
 .admin-kpi-label {
-  font-size: 0.85rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--sf-text-muted);
 }
 
 .admin-kpi-value {
   font-family: var(--sf-font-display);
-  font-size: 1.55rem;
-  font-weight: 800;
+  font-size: 1.35rem;
+  font-weight: 700;
   color: var(--sf-text);
+  line-height: 1.15;
+}
+
+/* Inline Pending Queue on Dashboard */
+.admin-pending-panel {
+  padding: 12px 14px;
+  border-radius: var(--sf-radius-md);
+  border: 1px solid var(--sf-warning);
+  background-color: var(--sf-warning-soft);
+}
+
+.admin-pending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-pending-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--sf-radius-sm);
+  background-color: var(--sf-surface);
+  border: 1px solid var(--sf-border);
 }
 
 .admin-nav-card {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 20px;
-  border-radius: var(--sf-radius-lg);
-  background-color: var(--sf-surface-muted);
+  padding: 14px;
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-bg);
   border: 1px solid var(--sf-border);
   color: var(--sf-text);
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  text-decoration: none;
+  transition: transform var(--sf-duration-fast) var(--sf-ease-out),
+    border-color var(--sf-duration-fast) ease;
 }
 
-.admin-nav-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--sf-accent);
-  box-shadow: var(--sf-shadow-sm);
+.admin-nav-card svg {
   color: var(--sf-accent-text);
+  font-size: 1.15rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-nav-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--sf-accent);
+    color: var(--sf-accent-text);
+  }
 }
 
 .admin-nav-card h3 {
-  font-size: 1.1rem;
+  font-size: 0.98rem;
   font-weight: 700;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 
 .admin-nav-card p {
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   color: var(--sf-text-muted);
   margin: 0;
 }
 
 .admin-filter-bar {
   display: grid;
-  grid-template-columns: 1fr 220px;
-  gap: 12px;
+  grid-template-columns: 1fr 200px;
+  gap: 8px;
 }
 
 .admin-shell .table-container {
-  margin-top: 12px;
+  margin-top: 8px;
   overflow-x: auto;
 }
 
@@ -117,51 +207,72 @@
   --bs-table-bg: var(--sf-surface);
   --bs-table-color: var(--sf-text);
   --bs-table-border-color: var(--sf-border);
-  --bs-table-striped-bg: var(--sf-surface-muted);
+  --bs-table-striped-bg: var(--sf-bg);
   --bs-table-striped-color: var(--sf-text);
   --bs-table-hover-bg: var(--sf-accent-soft);
   --bs-table-hover-color: var(--sf-text);
   border-color: var(--sf-border);
   color: var(--sf-text);
+  font-size: 0.88rem;
+  margin-bottom: 0;
 }
 
 .admin-shell table th {
-  background-color: var(--sf-surface-muted) !important;
-  color: var(--sf-text) !important;
-  border-color: var(--sf-border) !important;
+  background-color: var(--sf-surface-muted);
+  color: var(--sf-text);
+  border-color: var(--sf-border);
   font-weight: 700;
-  text-align: center;
   vertical-align: middle;
-  font-size: 0.85rem;
+  font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .admin-shell table td {
-  background-color: var(--sf-surface) !important;
-  color: var(--sf-text) !important;
-  border-color: var(--sf-border) !important;
-  text-align: center;
+  border-color: var(--sf-border);
   vertical-align: middle;
 }
 
-.admin-shell table.table-striped > tbody > tr:nth-of-type(odd) > td {
-  background-color: var(--sf-surface-elevated) !important;
+.admin-item-desc {
+  max-width: 240px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: var(--sf-text-muted);
 }
 
-.admin-shell table.table-hover > tbody > tr:hover > td {
-  background-color: var(--sf-accent-soft) !important;
+.admin-inquiry-msg {
+  max-width: 380px;
+  font-size: 0.84rem;
+}
+
+.admin-modal-preview {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--sf-radius-sm);
+  object-fit: cover;
+  border: 1px solid var(--sf-border);
+}
+
+.admin-note-badge {
+  color: var(--sf-warning);
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .admin-status-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 11px;
+  padding: 3px 9px;
   border-radius: var(--sf-radius-pill);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: capitalize;
+  white-space: nowrap;
 }
 
 .admin-status-pill.pending {
@@ -186,20 +297,22 @@
 }
 
 .admin-action-btn {
-  min-height: 34px;
+  min-height: 32px;
   padding: 0 10px;
   border-radius: var(--sf-radius-sm);
   border: 1px solid var(--sf-border-strong);
   background-color: var(--sf-surface-muted);
   color: var(--sf-text);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color var(--sf-duration-fast) ease,
+    border-color var(--sf-duration-fast) ease,
+    color var(--sf-duration-fast) ease;
 }
 
 .admin-action-btn:hover:not(:disabled) {
@@ -216,20 +329,20 @@
 
 .admin-action-btn.success {
   background-color: var(--sf-success-soft);
-  border-color: color-mix(in srgb, var(--sf-success) 40%, transparent);
+  border-color: var(--sf-success);
   color: var(--sf-success);
 }
 
 .admin-shell table img {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   object-fit: cover;
-  border-radius: var(--sf-radius-sm);
+  border-radius: var(--sf-radius-xs);
 }
 
 @media (max-width: 767.98px) {
   .admin-shell .admin-dashboard {
-    padding: 18px;
+    padding: 12px;
   }
 
   .admin-filter-bar {

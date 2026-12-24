@@ -44,8 +44,17 @@ const LoginPage = () => {
       handleLogin(response.data);
       await dispatch(syncGuestCartToServer());
       toast.success(`Welcome back, ${response.data.name}!`);
-      const from = location.state?.from?.pathname;
-      if (from && from !== '/login') {
+      const redirectParam = new URLSearchParams(location.search).get('redirect');
+      const safeRedirect =
+        redirectParam &&
+        redirectParam.startsWith('/') &&
+        !redirectParam.startsWith('//') &&
+        !redirectParam.includes('\\') &&
+        !/[\t\r\n]/.test(redirectParam)
+          ? redirectParam
+          : null;
+      const from = location.state?.from?.pathname || safeRedirect;
+      if (from && from !== '/login' && from !== '/register') {
         navigate(from, { replace: true });
       } else {
         navigate(response.data.isAdmin ? '/admin' : '/');
@@ -107,7 +116,12 @@ const LoginPage = () => {
           </div>
 
           <div className="form-group password-container">
-            <label htmlFor="loginPassword">Password</label>
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <label htmlFor="loginPassword" className="mb-0">Password</label>
+              <Link to="/forgot-password" className="small text-decoration-none">
+                Forgot password?
+              </Link>
+            </div>
             <div className="password-input-wrapper">
               <input
                 id="loginPassword"
@@ -137,9 +151,13 @@ const LoginPage = () => {
 
         <p className="register-link">
           Don&rsquo;t have an account?{' '}
-          <Link to="/register" state={location.state}>
+          <Link to={`/register${location.search || ''}`} state={location.state}>
             Create Account
           </Link>
+        </p>
+        <p className="text-center small text-muted mt-2 mb-0">
+          Trouble signing in?{' '}
+          <Link to="/contact">Contact support</Link> for help.
         </p>
       </div>
     </div>

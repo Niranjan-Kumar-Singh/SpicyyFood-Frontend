@@ -5,10 +5,10 @@
 }
 
 .sidebar-header {
-  background: linear-gradient(135deg, var(--sf-accent), var(--sf-accent-hover));
-  padding: 20px 18px;
-  color: var(--sf-on-accent);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: var(--sf-accent);
+  padding: 14px 16px;
+  color: var(--sf-accent-ink);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .sidebar-header .btn-close {
@@ -39,30 +39,30 @@
 }
 
 .sidebar-body {
-  padding: 16px;
+  padding: 12px;
   background-color: var(--sf-bg);
 }
 
 .sidebar-section-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sf-text-muted);
-  margin: 6px 8px 8px;
+  margin: 4px 6px 6px;
 }
 
 .sidebar-nav .nav-item {
-  min-height: 44px;
-  padding: 10px 14px;
-  font-size: 0.95rem;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
   font-weight: 500;
   color: var(--sf-text);
   display: flex;
   align-items: center;
   gap: 10px;
   border-radius: var(--sf-radius-sm);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   background-color: var(--sf-surface);
   border: 1px solid var(--sf-border);
   transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;

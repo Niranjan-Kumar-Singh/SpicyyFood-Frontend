@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Form, Table, Modal, Spinner, InputGroup } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { Button, Form, Table, Modal, Spinner } from 'react-bootstrap';
 import { toast } from 'react-toastify';
 import api from './api';
 import { formatPrice } from '../utils/format';
@@ -138,7 +137,7 @@ const ItemManagement = () => {
 
     setLoading(true);
     try {
-      await api.post('/items', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+      await api.post('/items', formData);
       toast.success('Item added successfully!');
       fetchItems();
       closeModal();
@@ -150,22 +149,20 @@ const ItemManagement = () => {
   };
 
   const handleUpdateItem = async () => {
-    if (!editItem || !newItem.name) {
-      toast.error('Item name is required.');
+    if (!editItem || !String(newItem.name || '').trim() || !newItem.price || !newItem.categoryId) {
+      toast.error('Name, category, and price are required.');
       return;
     }
 
     const formData = new FormData();
     Object.entries(newItem).forEach(([key, val]) => {
       if (key === 'image' && !val) return;
-      if (val !== null && val !== undefined && val !== '') formData.append(key, val);
+      if (val !== null && val !== undefined) formData.append(key, val);
     });
 
     setLoading(true);
     try {
-      await api.put(`/items/${editItem._id}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      await api.put(`/items/${editItem._id}`, formData);
       toast.success('Item updated successfully!');
       fetchItems();
       closeModal();
@@ -189,30 +186,38 @@ const ItemManagement = () => {
     }
   };
 
+  const handleModalSubmit = (e) => {
+    e.preventDefault();
+    if (editItem) handleUpdateItem();
+    else handleAddItem();
+  };
+
+  const visibleItems = filterItems();
+
   return (
     <div className="admin-shell">
       <div className="admin-dashboard">
         <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
           <h1 className="mb-0">Manage Menu Items</h1>
-          <div className="d-flex gap-2">
-            <Link to="/admin" className="btn btn-outline-secondary btn-sm">
-              &larr; Dashboard
-            </Link>
-            <Button variant="primary" size="sm" onClick={() => openModal()}>
-              Add New Item
-            </Button>
-          </div>
+          <Button variant="primary" size="sm" onClick={() => openModal()}>
+            Add New Item
+          </Button>
         </div>
 
-        <InputGroup className="mb-3">
+        <div className="admin-filter-bar mb-3">
           <Form.Control
+            id="adminItemSearch"
+            name="itemSearch"
             type="search"
+            autoComplete="off"
             aria-label="Search menu items"
             placeholder="Search items…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           <Form.Select
+            id="adminItemCategoryFilter"
+            name="categoryFilter"
             aria-label="Filter items by category"
             value={filteredCategory}
             onChange={(e) => setFilteredCategory(e.target.value)}
@@ -224,13 +229,15 @@ const ItemManagement = () => {
               </option>
             ))}
           </Form.Select>
-        </InputGroup>
+        </div>
 
         <div className="table-container">
           {listLoading ? (
             <div className="text-center py-4">
               <Spinner animation="border" role="status" />
             </div>
+          ) : visibleItems.length === 0 ? (
+            <div className="empty-section-state">No menu items match the current filter.</div>
           ) : (
             <Table striped bordered hover responsive>
               <thead>
@@ -238,14 +245,14 @@ const ItemManagement = () => {
                   <th>Image</th>
                   <th>Name</th>
                   <th>Category</th>
-                  <th>Price</th>
+                  <th className="text-end">Price</th>
                   <th>Tags</th>
                   <th>Stock</th>
-                  <th>Actions</th>
+                  <th className="text-center">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filterItems().map((item) => (
+                {visibleItems.map((item) => (
                   <tr key={item._id}>
                     <td>
                       <img
@@ -261,10 +268,12 @@ const ItemManagement = () => {
                     </td>
                     <td>
                       <div className="fw-semibold">{item.name}</div>
-                      <small className="text-muted">{item.description}</small>
+                      {item.description && (
+                        <div className="admin-item-desc">{item.description}</div>
+                      )}
                     </td>
                     <td>{item.categoryId?.name || 'Uncategorized'}</td>
-                    <td className="tabular-nums">
+                    <td className="tabular-nums text-end text-nowrap fw-semibold">
                       {formatPrice(item.price, preferences.currency)}
                     </td>
                     <td>
@@ -313,8 +322,8 @@ const ItemManagement = () => {
           <Modal.Header closeButton>
             <Modal.Title>{editItem ? 'Edit Item' : 'Add New Item'}</Modal.Title>
           </Modal.Header>
-          <Modal.Body>
-            <Form>
+          <Form onSubmit={handleModalSubmit}>
+            <Modal.Body>
               <Form.Group controlId="itemName" className="mb-3">
                 <Form.Label>Name</Form.Label>
                 <Form.Control
@@ -406,22 +415,29 @@ const ItemManagement = () => {
               </div>
               <Form.Group controlId="itemImage">
                 <Form.Label>Image</Form.Label>
-                <Form.Control type="file" accept="image/*" onChange={handleFileChange} />
+                {editItem?.image && !(newItem.image instanceof File) && (
+                  <div className="mb-2">
+                    <img
+                      src={resolveImageUrl(editItem.image, { width: 120 })}
+                      alt={editItem.name}
+                      width={64}
+                      height={64}
+                      className="admin-modal-preview"
+                    />
+                  </div>
+                )}
+                <Form.Control type="file" name="image" accept="image/*" onChange={handleFileChange} />
               </Form.Group>
-            </Form>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="secondary" onClick={closeModal}>
-              Close
-            </Button>
-            <Button
-              variant="primary"
-              onClick={editItem ? handleUpdateItem : handleAddItem}
-              disabled={loading}
-            >
-              {loading ? <Spinner animation="border" size="sm" /> : editItem ? 'Update Item' : 'Add Item'}
-            </Button>
-          </Modal.Footer>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={closeModal}>
+                Close
+              </Button>
+              <Button variant="primary" type="submit" disabled={loading}>
+                {loading ? <Spinner animation="border" size="sm" /> : editItem ? 'Update Item' : 'Add Item'}
+              </Button>
+            </Modal.Footer>
+          </Form>
         </Modal>
 
         <Modal show={Boolean(deleteTarget)} onHide={() => setDeleteTarget(null)} centered>

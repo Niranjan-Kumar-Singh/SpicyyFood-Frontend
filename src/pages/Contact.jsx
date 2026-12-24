@@ -86,12 +86,18 @@ const Contact = () => {
                   as="textarea"
                   rows={5}
                   name="message"
+                  maxLength={2000}
                   placeholder="How can we help?…"
                   value={formData.message}
                   onChange={handleChange}
                   required
                   className="form-input"
                 />
+                {formData.message.length >= 1600 && (
+                  <div className="small text-muted text-end tabular-nums mt-1">
+                    {formData.message.length}/2000
+                  </div>
+                )}
               </Form.Group>
               <Button
                 variant="primary"

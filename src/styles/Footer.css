@@ -1,44 +1,44 @@
 .footer {
-  background-color: #141210;
-  color: #f4f1ea;
-  padding: 52px 0 24px;
+  background-color: #171513;
+  color: #f3f1ec;
+  padding: 32px 0 18px;
   border-top: 1px solid var(--sf-border-strong);
 }
 
 .footer-container {
-  max-width: var(--sf-container-max);
+  max-width: var(--sf-max-width);
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 var(--sf-gutter);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
+  gap: 24px;
   text-align: left;
 }
 
 .footer-column h4 {
-  color: var(--sf-gold);
+  color: #e0b354;
   font-family: var(--sf-font-display);
-  font-size: 1.12rem;
-  font-weight: 700;
-  margin-bottom: 14px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  margin-bottom: 10px;
 }
 
 .footer-column p {
-  font-size: 0.92rem;
-  margin-bottom: 6px;
-  color: #d8d0c5;
+  font-size: 0.88rem;
+  margin-bottom: 4px;
+  color: #cdc7bd;
 }
 
 .footer .link {
   display: block;
-  color: #f4f1ea;
-  margin: 7px 0;
-  font-size: 0.94rem;
+  color: #f3f1ec;
+  margin: 5px 0;
+  font-size: 0.9rem;
   transition: color 0.16s ease;
 }
 
 .footer .link:hover {
-  color: var(--sf-gold);
+  color: #e0b354;
 }
 
 .social-icons {
@@ -49,15 +49,15 @@
 }
 
 .social-icons a {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background-color: rgba(229, 197, 136, 0.1);
-  border: 1px solid rgba(229, 197, 136, 0.22);
+  background-color: rgba(243, 241, 236, 0.08);
+  border: 1px solid rgba(243, 241, 236, 0.18);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #f4f1ea;
+  color: #f3f1ec;
   transition: background-color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
 }
 
@@ -76,15 +76,15 @@
 
 .newsletter-input {
   background-color: rgba(255, 255, 255, 0.08) !important;
-  color: #f4f1ea !important;
-  border: 1px solid rgba(229, 197, 136, 0.28) !important;
+  color: #f3f1ec !important;
+  border: 1px solid rgba(243, 241, 236, 0.22) !important;
   border-radius: var(--sf-radius-pill) !important;
-  padding: 10px 16px !important;
-  min-height: 44px;
+  padding: 8px 14px !important;
+  min-height: 40px;
 }
 
 .newsletter-input::placeholder {
-  color: #a89f94 !important;
+  color: #a09b93 !important;
 }
 
 .subscribe-btn {
@@ -100,13 +100,13 @@
 }
 
 .footer-bottom {
-  max-width: var(--sf-container-max);
-  margin: 32px auto 0;
-  padding: 18px 16px 0;
-  border-top: 1px solid rgba(229, 197, 136, 0.16);
+  max-width: var(--sf-max-width);
+  margin: 20px auto 0;
+  padding: 14px var(--sf-gutter) 0;
+  border-top: 1px solid rgba(243, 241, 236, 0.12);
   text-align: center;
-  font-size: 0.875rem;
-  color: #a89f94;
+  font-size: 0.84rem;
+  color: #a09b93;
 }
 
 @media (max-width: 768px) {

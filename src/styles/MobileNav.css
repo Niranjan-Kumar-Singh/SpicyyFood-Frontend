@@ -8,12 +8,9 @@
   z-index: 1035;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  background-color: color-mix(in srgb, var(--sf-surface) 92%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: var(--sf-surface);
   border-top: 1px solid var(--sf-border);
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
 }
 
 .mbn-item {
@@ -21,18 +18,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-height: 48px;
+  gap: 2px;
+  min-height: 46px;
   border-radius: var(--sf-radius-sm);
   color: var(--sf-text-muted);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 600;
   text-decoration: none;
   transition: color 0.16s ease, background-color 0.16s ease;
 }
 
 .mbn-item svg {
-  font-size: 1.08rem;
+  font-size: 1rem;
 }
 
 .mbn-item.active,
@@ -41,13 +38,16 @@
   background-color: var(--sf-accent-soft);
 }
 
-/* Reset button defaults so .mbn-btn looks identical to link items */
+/* Reset button defaults so .mbn-btn matches sibling Link typography exactly */
 button.mbn-btn {
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
-  font: inherit;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: inherit;
 }
 
 /* Floating Cart Summary Bar */
@@ -66,31 +66,27 @@ button.mbn-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px 10px 14px;
-  border-radius: var(--sf-radius-lg);
-  background: linear-gradient(135deg, var(--sf-accent) 0%, var(--sf-accent-hover) 100%);
-  color: var(--sf-on-accent) !important;
-  box-shadow: var(--sf-shadow-3d), var(--sf-shadow-glow);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-}
-
-.floating-cart-bar:hover {
-  transform: translateY(-2px);
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  border-radius: var(--sf-radius-md);
+  background-color: var(--sf-accent);
+  color: var(--sf-accent-ink) !important;
+  box-shadow: var(--sf-shadow-lg);
+  transition: background-color var(--sf-duration-fast) var(--sf-ease-out);
 }
 
 .floating-cart-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
   flex: 1;
-  color: var(--sf-on-accent) !important;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: var(--sf-accent-ink) !important;
   text-decoration: none;
-}
-
-.floating-cart-left:hover {
-  color: var(--sf-on-accent) !important;
 }
 
 .floating-cart-icon {
@@ -122,36 +118,32 @@ button.mbn-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--sf-radius-md);
-  background-color: rgba(255, 255, 255, 0.94);
-  color: var(--sf-accent-hover) !important;
+  min-height: 36px;
+  padding: 0 13px;
+  border: none;
+  border-radius: var(--sf-radius-sm);
+  background-color: var(--sf-surface);
+  color: var(--sf-accent-text) !important;
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   white-space: nowrap;
-  text-decoration: none;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+  transition: background-color var(--sf-duration-fast) var(--sf-ease-out);
 }
 
-.floating-cart-cta:hover {
-  background-color: #ffffff;
-  color: var(--sf-accent-hover) !important;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .floating-cart-cta:hover {
+    background-color: var(--sf-surface-muted);
+  }
 }
 
 @media (max-width: 991.98px) {
   .floating-cart-wrap {
-    left: 12px;
-    right: 12px;
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    right: 10px;
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-width: none;
-  }
-
-  .app-main {
-    padding-bottom: 140px;
   }
 }
 
@@ -279,6 +271,36 @@ button.mbn-btn {
   text-align: center;
   font-weight: 800;
   font-size: 0.92rem;
+}
+
+@media (max-width: 575.98px) {
+  .card-add-btn {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 0.8rem;
+    gap: 5px;
+  }
+
+  .card-stepper {
+    min-height: 34px;
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .card-stepper-btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .card-stepper-btn svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .card-stepper-qty {
+    min-width: 16px;
+    font-size: 0.8rem;
+  }
 }
 
 /* Quick View Modal */

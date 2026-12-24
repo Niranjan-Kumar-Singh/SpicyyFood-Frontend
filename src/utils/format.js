@@ -6,14 +6,16 @@ const CURRENCY_CONFIG = {
 
 export function formatPrice(amount, currencyCode = 'INR') {
   const numeric = Number(amount);
-  if (Number.isNaN(numeric)) return '₹0.00';
+  if (Number.isNaN(numeric)) return '₹0';
   const cfg = CURRENCY_CONFIG[currencyCode] || CURRENCY_CONFIG.INR;
+  const converted = numeric * cfg.rate;
+  const isWholeInr = cfg.currency === 'INR' && Math.abs(converted % 1) < 0.005;
   return new Intl.NumberFormat(cfg.locale, {
     style: 'currency',
     currency: cfg.currency,
-    minimumFractionDigits: 2,
+    minimumFractionDigits: isWholeInr ? 0 : 2,
     maximumFractionDigits: 2,
-  }).format(numeric * cfg.rate);
+  }).format(converted);
 }
 
 export function formatDateTime(dateInput) {

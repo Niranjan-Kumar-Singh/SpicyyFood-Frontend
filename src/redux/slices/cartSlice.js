@@ -184,6 +184,10 @@ const cartSlice = createSlice({
         state.items = extractItems(action.payload);
         state.error = null;
       })
+      .addCase(syncGuestCartToServer.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload;
+      })
       .addCase(addToCart.fulfilled, (state, action) => {
         state.items = extractItems(action.payload);
         state.error = null;
@@ -195,13 +199,22 @@ const cartSlice = createSlice({
         state.items = extractItems(action.payload);
         state.error = null;
       })
+      .addCase(updateCartQuantity.rejected, (state, action) => {
+        state.error = action.payload;
+      })
       .addCase(removeFromCart.fulfilled, (state, action) => {
         state.items = extractItems(action.payload);
         state.error = null;
       })
+      .addCase(removeFromCart.rejected, (state, action) => {
+        state.error = action.payload;
+      })
       .addCase(clearCartServer.fulfilled, (state) => {
         state.items = [];
         state.error = null;
+      })
+      .addCase(clearCartServer.rejected, (state, action) => {
+        state.error = action.payload;
       });
   },
 });

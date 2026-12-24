@@ -11,6 +11,7 @@ import '../styles/Account.css';
 
 const Account = () => {
   const [userData, setUserData] = useState({ name: '', email: '', phone: '' });
+  const [profileLoading, setProfileLoading] = useState(true);
   const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassword: '' });
   const [loading, setLoading] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
@@ -39,6 +40,8 @@ const Account = () => {
         if (error.response?.status !== 401) {
           toast.error('Failed to fetch user profile.');
         }
+      } finally {
+        if (active) setProfileLoading(false);
       }
     };
     fetchProfile();
@@ -116,6 +119,19 @@ const Account = () => {
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join('');
+
+  if (profileLoading) {
+    return (
+      <div className="account-page-wrapper">
+        <div className="account-page" role="status" aria-live="polite" aria-label="Loading profile">
+          <div className="shimmer-pulse mb-3" style={{ height: '56px' }} />
+          <div className="shimmer-pulse mb-3" style={{ height: '44px' }} />
+          <div className="shimmer-pulse mb-3" style={{ height: '44px' }} />
+          <div className="shimmer-pulse" style={{ height: '44px' }} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="account-page-wrapper">

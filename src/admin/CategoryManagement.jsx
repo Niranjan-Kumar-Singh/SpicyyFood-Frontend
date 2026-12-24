@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Button, Form, Table, Modal, Spinner } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import api from './api';
 import { resolveImageUrl, FALLBACK_DISH_IMAGE } from '../utils/media';
@@ -44,9 +43,7 @@ const CategoryManagement = () => {
 
     setLoading(true);
     try {
-      await api.post('/categories', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      await api.post('/categories', formData);
       toast.success('Category added!');
       setNewCategory({ name: '', image: null });
       fetchCategories();
@@ -70,9 +67,7 @@ const CategoryManagement = () => {
 
     setLoading(true);
     try {
-      await api.put(`/categories/${editCategory._id}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      await api.put(`/categories/${editCategory._id}`, formData);
       toast.success('Category updated!');
       setEditCategory(null);
       fetchCategories();
@@ -112,19 +107,20 @@ const CategoryManagement = () => {
     setNewCategory({ name: '', image: null });
   };
 
+  const handleModalSubmit = (e) => {
+    e.preventDefault();
+    if (editCategory) handleUpdateCategory();
+    else handleAddCategory();
+  };
+
   return (
     <div className="admin-shell">
       <div className="admin-dashboard">
         <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
           <h1 className="mb-0">Manage Categories</h1>
-          <div className="d-flex gap-2">
-            <Link to="/admin" className="btn btn-outline-secondary btn-sm">
-              &larr; Dashboard
-            </Link>
-            <Button onClick={() => openModal()} variant="primary" size="sm">
-              Add New Category
-            </Button>
-          </div>
+          <Button onClick={() => openModal()} variant="primary" size="sm">
+            Add New Category
+          </Button>
         </div>
 
         <div className="table-container">
@@ -132,6 +128,8 @@ const CategoryManagement = () => {
             <div className="text-center py-4">
               <Spinner animation="border" role="status" />
             </div>
+          ) : categories.length === 0 ? (
+            <div className="empty-section-state">No categories created yet.</div>
           ) : (
             <Table striped bordered hover responsive>
               <thead>
@@ -188,8 +186,8 @@ const CategoryManagement = () => {
           <Modal.Header closeButton>
             <Modal.Title>{editCategory ? 'Edit Category' : 'Add New Category'}</Modal.Title>
           </Modal.Header>
-          <Modal.Body>
-            <Form>
+          <Form onSubmit={handleModalSubmit}>
+            <Modal.Body>
               <Form.Group controlId="categoryName">
                 <Form.Label>Category Name</Form.Label>
                 <Form.Control
@@ -202,13 +200,26 @@ const CategoryManagement = () => {
                       : setNewCategory((prev) => ({ ...prev, name: e.target.value }))
                   }
                   placeholder="Enter category name…"
+                  required
                 />
               </Form.Group>
 
               <Form.Group controlId="categoryImage" className="mt-3">
                 <Form.Label>Category Image</Form.Label>
+                {editCategory?.image && !editCategory.newImage && (
+                  <div className="mb-2">
+                    <img
+                      src={resolveImageUrl(editCategory.image, { width: 120 })}
+                      alt={editCategory.name}
+                      width={64}
+                      height={64}
+                      className="admin-modal-preview"
+                    />
+                  </div>
+                )}
                 <Form.Control
                   type="file"
+                  name="image"
                   accept="image/*"
                   onChange={(e) =>
                     editCategory
@@ -217,29 +228,25 @@ const CategoryManagement = () => {
                   }
                 />
               </Form.Group>
-            </Form>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="secondary" onClick={closeModal}>
-              Close
-            </Button>
-            <Button
-              variant="primary"
-              onClick={editCategory ? handleUpdateCategory : handleAddCategory}
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Spinner animation="border" variant="light" size="sm" className="me-2" />
-                  {editCategory ? 'Updating…' : 'Adding…'}
-                </>
-              ) : editCategory ? (
-                'Update Category'
-              ) : (
-                'Add Category'
-              )}
-            </Button>
-          </Modal.Footer>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={closeModal}>
+                Close
+              </Button>
+              <Button variant="primary" type="submit" disabled={loading}>
+                {loading ? (
+                  <>
+                    <Spinner animation="border" variant="light" size="sm" className="me-2" />
+                    {editCategory ? 'Updating…' : 'Adding…'}
+                  </>
+                ) : editCategory ? (
+                  'Update Category'
+                ) : (
+                  'Add Category'
+                )}
+              </Button>
+            </Modal.Footer>
+          </Form>
         </Modal>
 
         <Modal show={Boolean(deleteTarget)} onHide={() => setDeleteTarget(null)} centered>

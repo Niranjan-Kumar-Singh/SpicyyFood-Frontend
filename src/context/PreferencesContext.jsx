@@ -39,7 +39,7 @@ export function PreferencesProvider({ children }) {
     }
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', preferences.darkMode ? '#0f0e0d' : '#fbf8f3');
+      themeMeta.setAttribute('content', preferences.darkMode ? '#111110' : '#f8f5ef');
     }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));

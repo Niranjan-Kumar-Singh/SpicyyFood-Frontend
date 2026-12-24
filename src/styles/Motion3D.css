@@ -1,94 +1,68 @@
-/* GPU-Composited Motion System (Emil Kowalski Craft Standards) */
+/* Static architectural depth & subtle motion primitives (Emil + Taste Skill compliant) */
 
-.scroll-progress-track {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 1100;
-  pointer-events: none;
-  background: transparent;
-}
-
-.scroll-progress-fill {
+.sf-card-slot {
   height: 100%;
-  width: 100%;
-  transform-origin: 0% 50%;
-  background: linear-gradient(90deg, var(--sf-gold) 0%, var(--sf-accent) 60%, #f97316 100%);
-  transition: transform 80ms linear;
 }
 
-/* Scroll-triggered Entrance (sub-300ms exponential ease-out, never scale(0)) */
-.reveal-3d {
-  opacity: 0;
-  transform: perspective(1000px) translateY(14px) scale(0.975);
-  transition: opacity 260ms var(--sf-ease-out),
-    transform 280ms var(--sf-ease-out);
-}
-
-.reveal-3d.is-visible {
-  opacity: 1;
-  transform: perspective(1000px) translateY(0) scale(1);
-}
-
-/* Interactive 3D Tilt Wrapper — GPU-only transform, gated press feedback on touch */
-.tilt-3d-card {
-  transform-style: preserve-3d;
-  transition: transform 180ms var(--sf-ease-out);
-}
-
-@media (hover: none) {
-  .tilt-3d-card:active {
-    transform: scale(0.98) !important;
-  }
-}
-
-@keyframes pulseRing {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.85;
-  }
-  70% {
-    transform: scale(1.45);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.45);
-    opacity: 0;
-  }
-}
-
-.live-dot {
+/* Intentional static 3D offset backplate (at rest, zero hover wobble) */
+.sf-depth-frame {
   position: relative;
+  isolation: isolate;
 }
 
-.live-dot::after {
+.sf-depth-frame::before {
   content: '';
   position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  background-color: var(--sf-success);
-  animation: pulseRing 2.2s infinite;
+  inset: 8px -8px -8px 8px;
+  border-radius: var(--sf-radius-lg);
+  background-color: var(--sf-surface-muted);
+  border: 1px solid var(--sf-border-strong);
+  z-index: -1;
+  pointer-events: none;
 }
 
-/* Reduced motion keeps gentle opacity feedback without movement */
-@media (prefers-reduced-motion: reduce) {
-  .reveal-3d {
-    transform: none;
-    transition: opacity 180ms ease;
+@media (max-width: 767.98px) {
+  .sf-depth-frame::before {
+    inset: 6px -6px -6px 6px;
   }
+}
 
-  .reveal-3d.is-visible {
+/* Tactile button press */
+.sf-pressable,
+.btn,
+button {
+  transition:
+    transform var(--sf-duration-fast) var(--sf-ease-out),
+    background-color var(--sf-duration-fast) var(--sf-ease-out),
+    border-color var(--sf-duration-fast) var(--sf-ease-out),
+    color var(--sf-duration-fast) var(--sf-ease-out);
+}
+
+.sf-pressable:active {
+  transform: scale(0.97);
+}
+
+/* Clean reveal without heavy blur/scale(0) */
+.sf-reveal-up {
+  animation: sfRevealUp 320ms var(--sf-ease-out) both;
+}
+
+@keyframes sfRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
     opacity: 1;
-    transform: none;
+    transform: translateY(0);
   }
+}
 
-  .tilt-3d-card {
-    transition: none;
+@media (prefers-reduced-motion: reduce) {
+  .sf-reveal-up {
+    animation: none !important;
   }
-
-  .live-dot::after {
-    animation: none;
+  .sf-pressable:active {
+    transform: none !important;
   }
 }

@@ -9,7 +9,7 @@ const FAQS = [
     id: '0',
     question: 'How do I track or cancel my order?',
     answer:
-      'Open "My Orders" from the navigation menu to see live status updates (Pending, Processing, Shipped, Completed). Orders still in Pending status can be canceled directly from your order card.',
+      'Open "My Orders" from the navigation menu to see live status updates (Placed, Preparing, Ready, Served). Orders still in Placed status can be canceled directly from your order card.',
   },
   {
     id: '1',
@@ -62,8 +62,10 @@ function HelpCenter() {
         </Form.Label>
         <Form.Control
           id="helpSearch"
+          name="helpSearch"
           type="search"
-          placeholder="Search help topics (e.g., order, takeaway, password)…"
+          autoComplete="off"
+          placeholder="Search help topics…"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="search-input"
@@ -76,7 +78,7 @@ function HelpCenter() {
           {filteredFaqs.map((faq) => (
             <Accordion.Item key={faq.id} eventKey={faq.id}>
               <Accordion.Header>
-                <FaQuestionCircle className="me-2" aria-hidden="true" />
+                <FaQuestionCircle className="me-2 flex-shrink-0" aria-hidden="true" />
                 <span>{faq.question}</span>
               </Accordion.Header>
               <Accordion.Body>{faq.answer}</Accordion.Body>

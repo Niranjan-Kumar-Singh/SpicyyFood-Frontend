@@ -1,4 +1,4 @@
-# Logs
+# Logs & temp
 logs
 *.log
 npm-debug.log*
@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & build output
 node_modules
 dist
 dist-ssr
@@ -14,18 +15,26 @@ dist-ssr
 coverage
 *.local
 
-# Editor directories and files
+# Environment files (keep only .env.example)
+.env
+.env.*
+!.env.example
+
+# Editor & OS junk
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
+desktop.ini
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
 
-# Environment files
-.env
-.env.*
-!.env.example
+# Local tooling / scratch artifacts
+.taste-skill/
+.planning/
+shots/
+*.mp4

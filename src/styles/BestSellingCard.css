@@ -1,27 +1,13 @@
 .best-selling-card {
   position: relative;
   overflow: hidden;
-  border-radius: var(--sf-radius-lg);
+  border-radius: var(--sf-radius-md);
   background-color: var(--sf-surface);
   border: 1px solid var(--sf-border) !important;
-  box-shadow: var(--sf-shadow-sm);
   cursor: pointer;
-  transition: transform 200ms var(--sf-ease-out), box-shadow 200ms var(--sf-ease-out),
-    border-color 200ms ease;
-  display: flex;
-  flex-direction: column;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .best-selling-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--sf-shadow-3d);
-    border-color: var(--sf-accent) !important;
-  }
-
-  .best-selling-card:hover .best-selling-card-img {
-    transform: scale(1.035);
-  }
+  transition:
+    transform var(--sf-duration-ui) var(--sf-ease-out),
+    border-color var(--sf-duration-ui) var(--sf-ease-out);
 }
 
 .best-selling-card-img-wrapper {
@@ -32,82 +18,77 @@
 
 .best-selling-card-img {
   width: 100%;
-  height: 186px;
+  aspect-ratio: 16 / 10;
+  height: auto;
   object-fit: cover;
   display: block;
-  transition: transform 240ms var(--sf-ease-out);
-}
-
-.dish-special-badge {
-  background-color: var(--sf-warning-soft) !important;
-  color: var(--sf-warning) !important;
-  border: 1px solid color-mix(in srgb, var(--sf-gold) 35%, transparent);
-  font-weight: 700;
-  font-size: 0.7rem;
-  padding: 5px 9px;
-  border-radius: var(--sf-radius-pill);
-  z-index: 2;
+  transition: transform 280ms var(--sf-ease-out);
 }
 
 .best-selling-card .favorite-btn {
   position: absolute;
   top: 8px;
   right: 8px;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(18, 17, 16, 0.65);
-  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(17, 17, 16, 0.6);
+  backdrop-filter: blur(6px);
+  color: #f3f1ec;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #f4f1ea;
-  box-shadow: var(--sf-shadow-xs);
   cursor: pointer;
   z-index: 2;
-  transition: transform 0.16s ease, color 0.16s ease, background-color 0.16s ease;
-}
-
-.best-selling-card .favorite-btn:hover {
-  transform: scale(1.08);
-  background: rgba(18, 17, 16, 0.84);
+  transition: transform var(--sf-duration-fast) var(--sf-ease-out), background-color var(--sf-duration-fast) ease;
 }
 
 .best-selling-card .favorite-btn.active {
-  color: #f87171;
-  background: rgba(18, 17, 16, 0.85);
+  color: #ff6b6b;
+  background: rgba(17, 17, 16, 0.85);
 }
 
-.best-selling-card-overlay {
-  position: absolute;
-  inset: auto 0 0 0;
-  background: linear-gradient(to top, rgba(17, 14, 12, 0.88) 0%, rgba(17, 14, 12, 0.28) 85%, transparent 100%);
-  padding: 22px 12px 9px;
+.best-selling-card-body {
+  padding: 10px 12px 12px !important;
+  gap: 5px;
+}
+
+.best-selling-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.dish-special-badge {
+  background-color: var(--sf-accent-soft) !important;
+  color: var(--sf-accent-text) !important;
+  font-weight: 600;
+  font-size: 0.7rem;
+  border-radius: var(--sf-radius-pill);
+  padding: 3px 8px;
 }
 
 .best-selling-card-title {
   font-family: var(--sf-font-display);
   font-size: 1.02rem;
-  font-weight: 700;
-  margin: 0;
-  color: #ffffff;
-  white-space: nowrap;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  color: var(--sf-text);
+  margin: 0 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.best-selling-card .card-body {
-  padding: 12px 14px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 .best-selling-card-description {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
+  line-height: 1.4;
   color: var(--sf-text-muted);
-  margin: 0;
+  margin: 0 !important;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -115,38 +96,61 @@
 }
 
 .best-selling-card-actions {
-  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 8px;
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 1px solid var(--sf-border);
 }
 
 .price-tag {
+  font-family: var(--sf-font-display);
   font-size: 1.02rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--sf-text);
 }
 
-@media (max-width: 575.98px) {
-  .best-selling-card-img {
-    height: 132px;
+@media (hover: hover) and (pointer: fine) {
+  .best-selling-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--sf-border-strong) !important;
   }
 
-  .best-selling-card .card-body {
-    padding: 10px;
+  .best-selling-card:hover .best-selling-card-img {
+    transform: scale(1.025);
+  }
+
+  .best-selling-card .favorite-btn:hover {
+    transform: scale(1.06);
+    background: rgba(17, 17, 16, 0.82);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .best-selling-card-body {
+    padding: 8px 9px 9px !important;
+    gap: 4px;
   }
 
   .best-selling-card-title {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
+    -webkit-line-clamp: 2;
   }
 
   .best-selling-card-description {
-    font-size: 0.78rem;
+    display: none;
+  }
+
+  .best-selling-card-actions {
+    gap: 4px;
+    padding-top: 6px;
+    margin-top: 2px;
+    flex-wrap: nowrap;
   }
 
   .price-tag {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
   }
 }

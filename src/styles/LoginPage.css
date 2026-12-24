@@ -21,19 +21,10 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 36px 30px;
-  background: linear-gradient(155deg, #1b1613 0%, #110f0d 100%);
-  color: #f4f1ea;
+  padding: 28px 24px;
+  background-color: #1f1b18;
+  color: #f3f1ec;
   overflow: hidden;
-}
-
-.auth-brand-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 85% 15%, rgba(232, 89, 28, 0.25) 0%, transparent 55%),
-    radial-gradient(circle at 10% 90%, rgba(229, 197, 136, 0.16) 0%, transparent 50%);
-  pointer-events: none;
 }
 
 .auth-brand-top {
@@ -46,28 +37,28 @@
   align-items: center;
   gap: 8px;
   font-family: var(--sf-font-display);
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: #f4f1ea;
-  margin-bottom: 24px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #f3f1ec;
+  margin-bottom: 18px;
 }
 
 .auth-brand-mark svg {
-  color: #e8591c;
+  color: #e25536;
 }
 
 .auth-brand-panel h2 {
   font-family: var(--sf-font-display);
-  font-size: 1.85rem;
-  font-weight: 800;
-  color: #f4f1ea;
-  margin-bottom: 12px;
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #f3f1ec;
+  margin-bottom: 10px;
 }
 
 .auth-brand-panel p {
-  color: #d8d0c5;
-  font-size: 0.94rem;
-  margin-bottom: 24px;
+  color: #cdc7bd;
+  font-size: 0.92rem;
+  margin-bottom: 20px;
 }
 
 .auth-perks-list {
@@ -78,7 +69,7 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .auth-perks-list li {
@@ -86,13 +77,13 @@
   align-items: center;
   gap: 10px;
   font-size: 0.88rem;
-  color: #e5c588;
+  color: #e0b354;
   font-weight: 600;
 }
 
 .auth-perks-list svg {
   flex-shrink: 0;
-  color: #e8591c;
+  color: #e25536;
 }
 
 .login-container {
@@ -120,7 +111,22 @@
   }
 
   .auth-brand-panel {
-    padding: 24px 22px;
+    padding: 16px 18px;
+  }
+
+  .auth-brand-mark {
+    margin-bottom: 10px;
+    font-size: 1.15rem;
+  }
+
+  .auth-brand-panel h2 {
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+  }
+
+  .auth-brand-panel p {
+    font-size: 0.84rem;
+    margin-bottom: 0;
   }
 
   .auth-perks-list {
@@ -128,7 +134,11 @@
   }
 
   .login-container {
-    padding: 28px 22px;
+    padding: 20px 18px;
+  }
+
+  .auth-subtitle {
+    margin-bottom: 14px;
   }
 }
 

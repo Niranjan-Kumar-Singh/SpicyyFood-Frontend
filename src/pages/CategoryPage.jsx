@@ -123,7 +123,10 @@ const CategoryPage = () => {
               <div className="menu-inline-search">
                 <FaSearch className="menu-inline-search-icon" aria-hidden="true" />
                 <input
+                  id="category-filter-search"
+                  name="categoryQuery"
                   type="search"
+                  autoComplete="off"
                   className="menu-inline-search-input"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -143,6 +146,8 @@ const CategoryPage = () => {
               </div>
 
               <Form.Select
+                id="category-sort-select"
+                name="sortBy"
                 aria-label="Sort dishes"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}

@@ -15,8 +15,9 @@ const ProtectedRoute = ({ children, requireAdmin = false }) => {
   }
 
   if (!user) {
-    // Save the attempted URL so LoginPage can redirect back after login
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    // Save the attempted URL in both query param and state so refresh & LoginPage preserve it
+    const redirect = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Navigate to={`/login?redirect=${redirect}`} replace state={{ from: location }} />;
   }
 
   if (requireAdmin && !user.isAdmin) {

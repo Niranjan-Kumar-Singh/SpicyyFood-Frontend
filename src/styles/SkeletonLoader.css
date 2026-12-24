@@ -25,9 +25,9 @@
 [data-theme='dark'] .shimmer-pulse {
   background: linear-gradient(
     90deg,
-    #23201d 0%,
-    #2e2b27 40%,
-    #23201d 80%
+    var(--sf-surface-muted) 0%,
+    var(--sf-surface-elevated) 40%,
+    var(--sf-surface-muted) 80%
   );
   background-size: 800px 100%;
 }

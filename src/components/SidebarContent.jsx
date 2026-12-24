@@ -21,14 +21,18 @@ import {
   FaShieldAlt,
   FaUtensils,
   FaUsers,
+  FaMoon,
+  FaSun,
 } from 'react-icons/fa';
 import LogoutModal from './LogOut';
 import { useUser } from '../context/UserContext';
+import { usePreferences } from '../context/PreferencesContext';
 import { resetCart } from '../redux/slices/cartSlice';
 
 function SidebarContent({ handleClose, isLoggedIn, isAdmin }) {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const { handleLogout } = useUser();
+  const { preferences, toggleDarkMode } = usePreferences();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -77,6 +81,9 @@ function SidebarContent({ handleClose, isLoggedIn, isAdmin }) {
             <Nav.Link as={Link} to="/admin/users" onClick={handleClose} className="nav-item">
               <FaUsers aria-hidden="true" /> <span>Manage Users</span>
             </Nav.Link>
+            <Nav.Link as={Link} to="/admin/inquiries" onClick={handleClose} className="nav-item">
+              <FaEnvelope aria-hidden="true" /> <span>Customer Inquiries</span>
+            </Nav.Link>
           </>
         )}
 
@@ -88,6 +95,10 @@ function SidebarContent({ handleClose, isLoggedIn, isAdmin }) {
         <Nav.Link as={Link} to="/payment" onClick={handleClose} className="nav-item">
           <FaCreditCard aria-hidden="true" /> <span>Payment Methods</span>
         </Nav.Link>
+        <button type="button" onClick={toggleDarkMode} className="nav-item border-0 bg-transparent text-start w-100">
+          {preferences.darkMode ? <FaSun aria-hidden="true" /> : <FaMoon aria-hidden="true" />}
+          <span>{preferences.darkMode ? 'Light Theme' : 'Dark Theme'}</span>
+        </button>
         <Nav.Link as={Link} to="/settings" onClick={handleClose} className="nav-item">
           <FaCog aria-hidden="true" /> <span>Settings</span>
         </Nav.Link>

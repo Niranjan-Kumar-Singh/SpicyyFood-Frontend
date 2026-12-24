@@ -6,19 +6,14 @@ import '../styles/PaymentMethods.css';
 
 const STORAGE_KEY = 'spicyyfood_payment_methods';
 
-const DEFAULT_METHODS = [
-  { id: 'pm-1', type: 'UPI', label: 'Primary UPI', detail: 'user@okaxis' },
-  { id: 'pm-2', type: 'Card', label: 'Visa Debit', detail: '•••• •••• •••• 4242', expiry: '09/28' },
-];
-
 function PaymentMethods() {
   const [methods, setMethods] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       const parsed = saved ? JSON.parse(saved) : null;
-      return Array.isArray(parsed) ? parsed : DEFAULT_METHODS;
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
-      return DEFAULT_METHODS;
+      return [];
     }
   });
   const [showModal, setShowModal] = useState(false);
@@ -49,9 +44,21 @@ function PaymentMethods() {
       return;
     }
 
+    if (newMethod.type === 'Card') {
+      const digits = newMethod.detail.replace(/\D/g, '');
+      if (digits.length < 4) {
+        toast.error('Please enter the last 4 digits of your card.');
+        return;
+      }
+      if (newMethod.expiry.trim() && !/^(0[1-9]|1[0-2])\/\d{2}$/.test(newMethod.expiry.trim())) {
+        toast.error('Expiry must use MM/YY format (e.g. 08/28).');
+        return;
+      }
+    }
+
     const formattedDetail =
       newMethod.type === 'Card'
-        ? `•••• •••• •••• ${newMethod.detail.replace(/\D/g, '').slice(-4) || '0000'}`
+        ? `•••• •••• •••• ${newMethod.detail.replace(/\D/g, '').slice(-4)}`
         : newMethod.detail.trim();
 
     setMethods((prev) => [
@@ -61,7 +68,7 @@ function PaymentMethods() {
         type: newMethod.type,
         label: newMethod.label.trim(),
         detail: formattedDetail,
-        expiry: newMethod.type === 'Card' ? newMethod.expiry.trim() || '12/29' : undefined,
+        expiry: newMethod.type === 'Card' ? newMethod.expiry.trim() || undefined : undefined,
       },
     ]);
     setNewMethod({ type: 'UPI', label: '', detail: '', expiry: '' });
@@ -81,8 +88,20 @@ function PaymentMethods() {
 
         <div className="payment-methods-box">
           {methods.length === 0 ? (
-            <div className="text-center py-4 text-muted">
-              No saved payment methods. Add a UPI ID or card for quicker reference.
+            <div className="text-center py-4">
+              <p className="fw-semibold mb-1">No saved cards or UPI IDs needed</p>
+              <p className="text-muted small mb-3">
+                You can always pay by Cash, UPI QR, or Card directly at your table or pickup
+                counter without saving anything here.
+              </p>
+              <div className="d-flex justify-content-center gap-2 flex-wrap">
+                <Button variant="primary" size="sm" onClick={() => setShowModal(true)}>
+                  <FaPlusCircle aria-hidden="true" /> Add Optional Shortcut
+                </Button>
+                <Button as="a" href="/#menu-explorer" variant="outline-secondary" size="sm">
+                  Back to Menu
+                </Button>
+              </div>
             </div>
           ) : (
             <Row className="g-4">
@@ -131,6 +150,7 @@ function PaymentMethods() {
             <Form.Group controlId="pmType" className="mb-3">
               <Form.Label>Method Type</Form.Label>
               <Form.Select
+                name="type"
                 value={newMethod.type}
                 onChange={(e) => setNewMethod((p) => ({ ...p, type: e.target.value }))}
               >
@@ -141,7 +161,9 @@ function PaymentMethods() {
             <Form.Group controlId="pmLabel" className="mb-3">
               <Form.Label>Label</Form.Label>
               <Form.Control
+                name="label"
                 type="text"
+                autoComplete="off"
                 placeholder={newMethod.type === 'UPI' ? 'e.g. GPay Personal…' : 'e.g. HDFC Visa…'}
                 value={newMethod.label}
                 onChange={(e) => setNewMethod((p) => ({ ...p, label: e.target.value }))}
@@ -151,7 +173,10 @@ function PaymentMethods() {
             <Form.Group controlId="pmDetail" className="mb-3">
               <Form.Label>{newMethod.type === 'UPI' ? 'UPI ID' : 'Last 4 Digits'}</Form.Label>
               <Form.Control
+                name="detail"
                 type="text"
+                autoComplete="off"
+                inputMode={newMethod.type === 'Card' ? 'numeric' : 'text'}
                 placeholder={newMethod.type === 'UPI' ? 'name@bank…' : '4242…'}
                 maxLength={newMethod.type === 'Card' ? 4 : 60}
                 value={newMethod.detail}
@@ -163,7 +188,9 @@ function PaymentMethods() {
               <Form.Group controlId="pmExpiry">
                 <Form.Label>Expiry (MM/YY)</Form.Label>
                 <Form.Control
+                  name="expiry"
                   type="text"
+                  autoComplete="off"
                   placeholder="08/28…"
                   maxLength={5}
                   value={newMethod.expiry}

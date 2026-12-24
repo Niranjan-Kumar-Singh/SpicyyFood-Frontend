@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Button, Table, Modal, Form, Spinner } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useUser } from '../context/UserContext';
 import api from './api';
+import AdminPagination from './AdminPagination';
 import './styles.css';
 
+const PAGE_LIMIT = 20;
+
 const UserManagement = () => {
+  const { user: currentUser } = useUser();
   const [users, setUsers] = useState([]);
   const [listLoading, setListLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [selectedUser, setSelectedUser] = useState(null);
@@ -16,11 +23,19 @@ const UserManagement = () => {
   const [updateLoading, setUpdateLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  const fetchUsers = async () => {
+  const fetchUsers = async (targetPage = page) => {
     setListLoading(true);
     try {
-      const res = await api.get('/users/all');
-      setUsers(Array.isArray(res.data) ? res.data : []);
+      const res = await api.get(`/users/all?page=${targetPage}&limit=${PAGE_LIMIT}`);
+      if (Array.isArray(res.data)) {
+        setUsers(res.data);
+        setTotal(res.data.length);
+        setTotalPages(1);
+      } else {
+        setUsers(Array.isArray(res.data?.items) ? res.data.items : []);
+        setTotal(res.data?.total || 0);
+        setTotalPages(res.data?.totalPages || 1);
+      }
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to fetch users.');
     } finally {
@@ -29,8 +44,9 @@ const UserManagement = () => {
   };
 
   useEffect(() => {
-    fetchUsers();
-  }, []);
+    fetchUsers(page);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
 
   const openModal = (user) => {
     setSelectedUser({ ...user });
@@ -42,13 +58,18 @@ const UserManagement = () => {
     setSelectedUser(null);
   };
 
-  const handleUpdateUser = async () => {
+  const handleUpdateUser = async (e) => {
+    if (e) e.preventDefault();
     if (!selectedUser) return;
+    if (!String(selectedUser.name || '').trim() || !String(selectedUser.email || '').trim()) {
+      toast.error('Name and email are required.');
+      return;
+    }
     const updatedData = {
-      name: selectedUser.name,
-      email: selectedUser.email,
-      phone: selectedUser.phone,
-      isAdmin: selectedUser.isAdmin,
+      name: selectedUser.name.trim(),
+      email: selectedUser.email.trim(),
+      phone: String(selectedUser.phone || '').trim(),
+      isAdmin: Boolean(selectedUser.isAdmin),
     };
 
     try {
@@ -104,20 +125,22 @@ const UserManagement = () => {
       <div className="admin-dashboard">
         <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
           <h1 className="mb-0">Manage Users</h1>
-          <Link to="/admin" className="btn btn-outline-secondary btn-sm">
-            &larr; Dashboard
-          </Link>
         </div>
 
         <div className="admin-filter-bar mb-3">
           <Form.Control
+            id="adminUserSearch"
+            name="userSearch"
             type="search"
+            autoComplete="off"
             aria-label="Search users by name, email, or phone"
             placeholder="Search by name, email, or phone…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
           <Form.Select
+            id="adminUserRoleFilter"
+            name="roleFilter"
             aria-label="Filter users by role"
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
@@ -133,6 +156,8 @@ const UserManagement = () => {
             <div className="text-center py-4">
               <Spinner animation="border" role="status" />
             </div>
+          ) : filteredUsers.length === 0 ? (
+            <div className="empty-section-state">No users match the current filter.</div>
           ) : (
             <Table striped bordered hover responsive>
               <thead>
@@ -167,6 +192,8 @@ const UserManagement = () => {
                         <button
                           type="button"
                           className="admin-action-btn danger"
+                          disabled={user._id === currentUser?._id}
+                          title={user._id === currentUser?._id ? 'Cannot delete your own account' : 'Delete user'}
                           onClick={() => setDeleteTarget(user)}
                         >
                           Delete
@@ -178,17 +205,26 @@ const UserManagement = () => {
               </tbody>
             </Table>
           )}
+          <AdminPagination
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            limit={PAGE_LIMIT}
+            loading={listLoading}
+            onPageChange={setPage}
+          />
         </div>
 
         <Modal show={showModal} onHide={closeModal} centered>
           <Modal.Header closeButton>
             <Modal.Title>Edit User</Modal.Title>
           </Modal.Header>
-          <Modal.Body>
-            <Form>
+          <Form onSubmit={handleUpdateUser}>
+            <Modal.Body>
               <Form.Group controlId="userName">
                 <Form.Label>Name</Form.Label>
                 <Form.Control
+                  name="name"
                   type="text"
                   value={selectedUser?.name || ''}
                   onChange={(e) => setSelectedUser({ ...selectedUser, name: e.target.value })}
@@ -198,6 +234,7 @@ const UserManagement = () => {
               <Form.Group controlId="userEmail" className="mt-3">
                 <Form.Label>Email</Form.Label>
                 <Form.Control
+                  name="email"
                   type="email"
                   value={selectedUser?.email || ''}
                   onChange={(e) => setSelectedUser({ ...selectedUser, email: e.target.value })}
@@ -207,6 +244,7 @@ const UserManagement = () => {
               <Form.Group controlId="userPhone" className="mt-3">
                 <Form.Label>Phone</Form.Label>
                 <Form.Control
+                  name="phone"
                   type="tel"
                   value={selectedUser?.phone || ''}
                   onChange={(e) => setSelectedUser({ ...selectedUser, phone: e.target.value })}
@@ -214,22 +252,24 @@ const UserManagement = () => {
               </Form.Group>
               <Form.Group controlId="userIsAdmin" className="mt-3">
                 <Form.Check
+                  name="isAdmin"
                   type="checkbox"
                   label="Administrator privileges"
                   checked={selectedUser?.isAdmin || false}
+                  disabled={selectedUser?._id === currentUser?._id}
                   onChange={(e) => setSelectedUser({ ...selectedUser, isAdmin: e.target.checked })}
                 />
               </Form.Group>
-            </Form>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="secondary" onClick={closeModal}>
-              Close
-            </Button>
-            <Button variant="primary" onClick={handleUpdateUser} disabled={updateLoading}>
-              {updateLoading ? <Spinner animation="border" size="sm" /> : 'Update User'}
-            </Button>
-          </Modal.Footer>
+            </Modal.Body>
+            <Modal.Footer>
+              <Button variant="secondary" onClick={closeModal}>
+                Close
+              </Button>
+              <Button variant="primary" type="submit" disabled={updateLoading}>
+                {updateLoading ? <Spinner animation="border" size="sm" /> : 'Update User'}
+              </Button>
+            </Modal.Footer>
+          </Form>
         </Modal>
 
         <Modal show={Boolean(deleteTarget)} onHide={() => setDeleteTarget(null)} centered>

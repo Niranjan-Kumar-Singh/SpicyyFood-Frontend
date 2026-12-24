@@ -9,11 +9,13 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import MobileBottomNav from './components/MobileBottomNav';
 import FloatingCartBar from './components/FloatingCartBar';
+import QuickBagDrawer from './components/QuickBagDrawer';
 import ScrollProgressBar from './components/ScrollProgressBar';
 import ScrollToTop from './hooks/ScrollToTop';
 import NotFound from './pages/NotFound';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
+const LoginPage = React.lazy(() => import('./pages/LoginPage'));
+const RegisterPage = React.lazy(() => import('./pages/RegisterPage'));
+const ForgotPassword = React.lazy(() => import('./pages/ForgotPassword'));
 import ProtectedRoute from './components/ProtectedRoute';
 
 const AdminRoutes = React.lazy(() => import('./admin/AdminRoutes'));
@@ -94,8 +96,17 @@ function AppContent() {
 
   if (loading) {
     return (
-      <div className="page-status-state" role="status" aria-live="polite">
-        Loading your session…
+      <div className="sf-boot-shell" role="status" aria-live="polite" aria-label="Loading SpicyyFood">
+        <div className="sf-boot-bar" />
+        <div className="sf-boot-body">
+          <div className="sf-boot-strip shimmer-pulse" />
+          <div className="sf-boot-grid">
+            <div className="sf-boot-card shimmer-pulse" />
+            <div className="sf-boot-card shimmer-pulse" />
+            <div className="sf-boot-card shimmer-pulse" />
+            <div className="sf-boot-card shimmer-pulse" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -111,17 +122,27 @@ function AppContent() {
       <div className="app-shell">
         <Header />
         <ToastContainer
-          position={isCompactViewport ? 'bottom-center' : 'top-right'}
-          autoClose={2800}
-          style={isCompactViewport ? { bottom: '86px' } : { top: '76px' }}
+          position={isCompactViewport ? 'top-center' : 'top-right'}
+          autoClose={2200}
+          style={
+            isCompactViewport
+              ? { top: 'calc(var(--sf-nav-height) + 8px)', padding: '0 10px' }
+              : { top: '72px' }
+          }
           theme={preferences.darkMode ? 'dark' : 'light'}
         />
         <main id="main-content" className="app-main" role="main">
           <ErrorBoundary>
             <Suspense
               fallback={
-                <div className="page-status-state" role="status" aria-live="polite">
-                  Loading…
+                <div className="sf-route-skeleton" role="status" aria-live="polite" aria-label="Loading page">
+                  <div className="sf-boot-strip shimmer-pulse" />
+                  <div className="sf-boot-grid">
+                    <div className="sf-boot-card shimmer-pulse" />
+                    <div className="sf-boot-card shimmer-pulse" />
+                    <div className="sf-boot-card shimmer-pulse" />
+                    <div className="sf-boot-card shimmer-pulse" />
+                  </div>
                 </div>
               }
             >
@@ -179,6 +200,8 @@ function AppContent() {
                 <Route path="/search" element={<SearchResults />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ForgotPassword />} />
                 <Route
                   path="/admin/*"
                   element={
@@ -193,6 +216,7 @@ function AppContent() {
           </ErrorBoundary>
         </main>
         <FloatingCartBar />
+        <QuickBagDrawer />
         <MobileBottomNav />
         <Footer />
       </div>

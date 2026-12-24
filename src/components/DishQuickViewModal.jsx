@@ -18,9 +18,11 @@ function DishQuickViewModal({ item, show, onHide }) {
   const cartItems = useSelector((state) => state.cart.items || []);
 
   useEffect(() => {
-    if (item) {
-      setFavorite(isItemFavorite(item));
-    }
+    if (!item) return undefined;
+    const syncFav = () => setFavorite(isItemFavorite(item));
+    syncFav();
+    window.addEventListener('favorites:updated', syncFav);
+    return () => window.removeEventListener('favorites:updated', syncFav);
   }, [item]);
 
   if (!item) return null;

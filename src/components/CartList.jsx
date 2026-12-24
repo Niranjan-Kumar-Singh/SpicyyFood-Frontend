@@ -91,7 +91,7 @@ const CartList = ({ cartItems, isGuest = false }) => {
                   <span className="quantity-value tabular-nums">{quantity}</span>
                   <button
                     type="button"
-                    disabled={isBusy}
+                    disabled={isBusy || item.isAvailable === false || quantity >= 50}
                     onClick={() => handleUpdateQuantity(item._id, quantity + 1)}
                     aria-label={`Increase quantity of ${item.name}`}
                   >

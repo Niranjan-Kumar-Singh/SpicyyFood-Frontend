@@ -31,6 +31,7 @@ function MobileBottomNav() {
       </NavLink>
 
       <button
+        type="button"
         onClick={handleMenuClick}
         className={`mbn-item mbn-btn ${location.hash === '#menu-explorer' || location.pathname.startsWith('/category/') ? 'active' : ''}`}
         aria-label="Menu"

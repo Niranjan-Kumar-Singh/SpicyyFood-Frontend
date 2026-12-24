@@ -1,56 +1,54 @@
 # SpicyyFood Design Architecture, Pages & Role Blueprint
 
----
-
-## 1. Visual Rules ("Earthy Opulence & Mood Mode")
-
-### 60-30-10 Color System (`src/styles/tokens.css`)
-- **Light Theme (Warm Ivory Linen)**:
-  - **60% Canvas**: `--sf-bg: #fbf8f3`, `--sf-bg-subtle: #f3ece1`
-  - **30% Surface & Borders**: `--sf-surface: #ffffff`, `--sf-surface-elevated: #fffdf9`, `--sf-border: #e6dac8`
-  - **10% Brand Ember & Saffron Gold**: `--sf-accent: #c83e0b`, `--sf-accent-hover: #a63106`, `--sf-gold: #c98a12`, `--sf-text: #1e1714`
-- **Dark Theme (Obsidian Hearth & Champagne Gold)**:
-  - **60% Canvas**: `--sf-bg: #0f0e0d`, `--sf-bg-subtle: #161412`
-  - **30% Surface & Borders**: `--sf-surface: #1a1816`, `--sf-surface-elevated: #231f1c`, `--sf-border: rgba(229, 197, 136, 0.16)`
-  - **10% Brand Ember & Champagne Gold**: `--sf-accent: #e8591c`, `--sf-gold: #e5c588`, `--sf-text: #f4f1ea` (warm alabaster; never harsh `#ffffff`)
-  - `<meta name="theme-color">` and `color-scheme` sync live on toggle (`PreferencesContext.jsx`).
-
-### Typography & Browser Surfaces (`src/index.css`)
-- **Display**: `Playfair Display` on `h1`, `h2`, price numerals, brand wordmark.
-- **UI & Body**: `Plus Jakarta Sans` with `font-variant-numeric: tabular-nums` on every price, counter, order ID, and phone number.
-- Styled `::selection`, themed scrollbars, `:focus-visible` outlines, and `min-height: 44px` touch ergonomics.
-
-### Motion Rules (Emil Kowalski Standards — `src/styles/Motion3D.css`)
-- **Custom curves**: `--sf-ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, `--sf-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
-- **Sub-300ms UI budget**: Interactive transitions stay `<= 280ms`, zero `ease-in`, zero `scale(0)` entrances, zero `transition: all`.
-- **Zero React Re-Renders per Frame**: `Tilt3DCard.jsx` and `ScrollProgressBar.jsx` mutate DOM `style.transform` via `requestAnimationFrame` instead of calling React `setState`.
-- **Pointer & A11y Gating**: Hover transforms gated inside `@media (hover: hover) and (pointer: fine)`; `@media (prefers-reduced-motion: reduce)` keeps opacity fades and stops movement.
+> Master execution roadmap lives in `master_redesign_plan.md`. This document captures the current target design system, space-density rules, page map, and roles.
 
 ---
 
-## 2. Page Map (What Each Page Looks Like & Does)
+## 1. Visual System ("Chalk & Roasted Tomato" / "Carbon Bistro")
 
-| Page | Route | Layout & Look | Primary Action & Behavior |
+### 60-30-10 Color Tokens (`src/styles/tokens.css`)
+- **Light Theme (Chalk & Roasted Tomato)**:
+  - **60% Canvas**: `--sf-bg: #f8f5ef`
+  - **30% Surface & Hairlines**: `--sf-surface: #ffffff`, `--sf-surface-muted: #ede7dc`, `--sf-border: rgba(31, 27, 24, 0.11)`
+  - **10% Accent & Brass**: `--sf-accent: #b8381f`, `--sf-accent-hover: #9b2c17`, `--sf-gold: #9a6b16`, `--sf-text: #1f1b18`, `--sf-text-muted: #645c54`
+  - **Semantic Status Pairs** (all defined in Light & Dark): `--sf-veg`/`--sf-success`, `--sf-success-soft`, `--sf-warning`, `--sf-warning-soft`, `--sf-danger`, `--sf-danger-soft`, `--sf-info`, `--sf-info-soft`
+- **Dark Theme (Carbon Bistro)**:
+  - **60% Canvas**: `--sf-bg: #111110`
+  - **30% Surface & Hairlines**: `--sf-surface: #1b1a18`, `--sf-surface-muted: #252320`, `--sf-border: rgba(243, 241, 236, 0.1)`
+  - **10% Accent & Gold**: `--sf-accent: #e25536`, `--sf-accent-text: #ff8e75`, `--sf-gold: #e0b354`, `--sf-text: #f3f1ec`, `--sf-text-muted: #a09b93`
+
+### Typography & Density Rules
+- **Display**: `Bricolage Grotesque` (`500`, `600`, `700`, `-0.03em` tracking) on headings, prices, brand wordmark.
+- **UI & Body**: `Figtree` (`400`, `500`, `600`, `700`) with `font-variant-numeric: tabular-nums` on every price, quantity, counter, order ID, table number, and KPI.
+- **Compact Space Discipline**: Minimal padding (`12px` mobile / `20px` desktop gutters; `52px` mobile header; `54px` mobile bottom nav; single-border flat surfaces, zero double-boxing; zero text overlays on food photos).
+- **Screen 1 Mandate (`360×800`)**: Slim welcome/status/search bar + category chip rail + filter pills + Row 1 of real 2-column food cards with `+ Add` buttons ALL visible above the fold.
+
+### Motion Rules (`src/styles/Motion3D.css`)
+- **Zero hover tilt wobble** across cards; selective static architectural offset (`.sf-depth-frame`) at rest only.
+- **Curves & Timing**: `--sf-ease-out: cubic-bezier(0.23, 1, 0.32, 1)`, UI transitions `<= 220ms`, `:active { transform: scale(0.97); }`.
+- **Pointer & A11y Gating**: Hover transforms strictly inside `@media (hover: hover) and (pointer: fine)`; `@media (prefers-reduced-motion: reduce)` honored everywhere.
+
+---
+
+## 2. Page Map
+
+| Page | Route | Layout & Look | Primary Action & Click Target |
 |---|---|---|---|
-| **Home** | `/` | Bento hero with live clock status dot, founder showcase, 3D dish chip; swipeable story rail; shimmer loaders; menu explorer | 1-tap category switch, inline search + Diet/Spicy/Price filters, 1-click Quick View & Bag stepper |
-| **Category** | `/category/:categoryId` | Cover hero banner, Veg/Non-Veg/Spicy filter pills, search input, sort dropdown | Filter & sort category dishes with unified `BestSellingCard` + Quick View |
-| **Search** | `/search` | On-page search bar, popular craving tags, Diet/Price pills | Instant filtering + 1-click search-dropdown Quick View (`Header.jsx`) |
-| **Favorites** | `/favorites` | Tokenized card gallery with saved count & header CTA | Bookmark/unbookmark dishes locally & add directly to cart |
-| **Cart** | `/cart` | Guest/Member bag header, dish cards with thumbnails & quantity steppers, Clear Cart & subtotal bar | Adjust qty, remove items, clear bag; Guests add freely & transition to Login -> Checkout |
-| **Checkout** | `/checkout` | 2-column grid (Thumbnail item summary + complimentary breakdown left; Dine-In/Takeaway + `T1–T8`/pickup chips + Kitchen Notes + Saved Payment pills + 4 payment tiles right) | Pre-fills user info & QR `?table=N`, validates upcoming pickup time, places order & triggers celebration banner |
-| **Orders** | `/orders` | Status filter tabs (`All`, `Active`, `Served`, `Canceled`), live 15s auto-poll, 4-step kitchen tracker, dish thumbnails, kitchen note box | Cancel `pending` orders, 1-click Reorder to Checkout, watch live kitchen prep |
-| **Notifications** | `/notifications` | Tokenized notification list with semantic icon wells & status pills | Live order state feed + persistent "Mark All Read" tracking |
-| **Auth (`/login`, `/register`)** | `/login`, `/register` | Editorial 2-column split hospitality card (dark hearth brand panel + perks left; form right) | Sign in / Register with automatic Guest Bag -> Server Cart sync and `from` redirect; admin signup hidden behind `?admin=1` |
-| **Account, Payments, Settings** | `/account`, `/payment`, `/settings` | Diner avatar header card with quick links + clean tokenized forms/tiles | Update profile/password, save quick UPI/cards linked to Checkout, toggle dark mode & currency (`INR`/`USD`/`EUR`) |
-| **About, Contact, Help, Legal, 404** | `/about`, `/contact`, `/help`, `/legal`, `*` | Framed 3D photography, prefilled contact form, searchable FAQ accordion, tokenized 404 recovery | Learn story, submit inquiries (routed to Admin Inbox), browse help, recover gracefully |
+| **Home** | `/` | Slim welcome/status strip with avatar, single category story rail, filter pills, 2-col mobile / 4-col desktop dish grid, compact specials rail, compact trust strip, slim footer | 1-tap category filter, 1-tap `+ Add` on Screen 1, 1-tap Quick View |
+| **Quick Bag Drawer** | Global slide-over | Live qty steppers, Dine-In/Takeaway + `T1–T8`/pickup chips, payment chips, kitchen note | 2-tap Express Checkout from anywhere (zero `/cart` -> `/checkout` detour) |
+| **Category** | `/category/:categoryId` | Compact header, Veg/Non-Veg/Spicy pills, inline search, sort dropdown | Filter & sort category dishes with unified `BestSellingCard` |
+| **Search** | `/search` | Compact search bar, craving chips, Diet/Price pills | Instant filtering + 1-tap header search Quick View |
+| **Favorites** | `/favorites` | Clean gallery using `BestSellingCard` (preserves dietary/spice/stock flags) | Bookmark locally & add directly to bag |
+| **Cart / Checkout** | `/cart`, `/checkout` | Compact horizontal bag rows; 2-column checkout with table QR prefill & saved payment shortcuts | Fallback full-page bag & checkout |
+| **Orders / Notifications** | `/orders`, `/notifications` | Compact status filter tabs (`All`, `Active`, `Served`, `Canceled`), live 15s polling (paused when hidden), unified `Placed -> Preparing -> Ready -> Served` tracker | 1-click Reorder to QuickBagDrawer, cancel `pending`, synced read state |
+| **Auth** | `/login`, `/register` | Compact 2-column split hospitality card | Honors `?redirect=/...` + auto-syncs Guest Bag to server cart |
+| **Account / Payments / Settings** | `/account`, `/payment`, `/settings` | Compact profile header with skeleton loader, tokenized forms | Profile/password, validated saved methods, theme & currency |
+| **Admin Command Center** | `/admin/*` | Persistent top tab bar (`Overview · Orders · Menu · Categories · Users · Inquiries`) + compact KPIs + live Pending Orders quick-accept strip | 1-click tab switching, 1-click `Accept -> Ready -> Served`, 1-click Stock toggle, Enter-to-submit modals |
 
 ---
 
-## 3. Roles & Execution Matrix
+## 3. Roles Matrix
 
-1. **Guest Diner (Unauthenticated + Table QR `?table=N`)**:
-   - Browse full 202-item catalog (Cloudinary-optimized responsive WebP/AVIF), search with 1-click Quick View, filter Veg/Non-Veg/Spicy, bookmark favorites, build a full **Guest Bag** (`localStorage: sf_guest_cart`) with zero forced login interruption, and scan table QR URLs (`/?table=4`) to pre-set Dine-In Table `#4`.
-2. **Authenticated Customer (`authenticateUser`)**:
-   - Guest Bag auto-syncs to MongoDB `Cart` on Login/Register; can customize `specialInstructions`, pick saved UPI/Cards at Checkout, track orders live with 15s polling, cancel `pending` orders, reorder past meals in 1 click, mark notifications read, and manage account/password.
-3. **Kitchen & Restaurant Admin (`authenticateUser + isAdmin`)**:
-   - Lazy-loaded `/admin` command center: live revenue (Total + Today), Active Queue with Dine-In/Takeaway breakdown, `/admin/orders` **Kitchen Order Board** with 15s live auto-refresh & 1-click `Accept & Prep -> Mark Ready -> Mark Served`, `/admin/items` with 1-click **In Stock / Sold Out** toggle (`isAvailable`), `/admin/categories`, `/admin/users` (searchable role & phone management), and `/admin/inquiries` (live inbox for `/contact` messages).
+1. **Guest Diner (`?table=N` QR ready)**: Browse catalog, filter, save favorites, build Guest Bag (`sf_guest_cart`), open Express Checkout drawer (`?redirect=/checkout` preserved across Login/Register).
+2. **Authenticated Customer**: Auto-synced MongoDB cart, 2-tap Express Checkout, live order status tracking, cancel `pending`, 1-click Reorder, synced notifications, profile/password management.
+3. **Kitchen & Restaurant Admin**: 1-click persistent tabs across `/admin` (KPIs + live pending queue), `/admin/orders`, `/admin/items` (stock toggle + image preview), `/admin/categories`, `/admin/users`, and `/admin/inquiries` (live inbox).

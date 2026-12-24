@@ -1,44 +1,69 @@
 .orders-container {
-  max-width: 960px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 8px 16px 32px;
+  padding: 4px var(--sf-gutter) 24px;
 }
 
 .orders-heading {
-  font-size: clamp(1.8rem, 3vw, 2.3rem);
-  font-weight: 800;
-  margin-bottom: 24px;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.sf-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: var(--sf-radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--sf-border);
+  background: var(--sf-surface-muted);
+  color: var(--sf-text-muted);
+}
+
+.sf-live-pill.is-live {
+  background: var(--sf-success-soft);
+  border-color: color-mix(in srgb, var(--sf-success) 35%, transparent);
+  color: var(--sf-success);
+}
+
+.sf-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .no-orders {
   text-align: center;
-  padding: 48px 20px;
+  padding: 28px 16px;
   background-color: var(--sf-surface);
   border: 1px solid var(--sf-border);
-  border-radius: var(--sf-radius-xl);
+  border-radius: var(--sf-radius-md);
 }
 
 .orders-list {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
 }
 
 .order-card {
   background-color: var(--sf-surface);
   border: 1px solid var(--sf-border);
-  border-radius: var(--sf-radius-lg);
-  padding: 22px 24px;
-  box-shadow: var(--sf-shadow-sm);
+  border-radius: var(--sf-radius-md);
+  padding: 14px 16px;
 }
 
 .order-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding-bottom: 12px;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--sf-border);
 }
 
@@ -223,4 +248,97 @@
   border-top: 2px solid var(--sf-border-strong);
   font-weight: 800;
   font-size: 1rem;
+}
+
+.order-billing-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--sf-border);
+  font-size: 0.85rem;
+  color: var(--sf-text-muted);
+}
+
+.order-billing-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.print-receipt-brand {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .sf-navbar,
+  .footer,
+  .mobile-bottom-nav,
+  .floating-cart-wrap,
+  .scroll-progress-track,
+  .Toastify,
+  .skip-link,
+  .no-print,
+  .order-tracker,
+  .order-item-thumb {
+    display: none !important;
+  }
+
+  .app-main {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .orders-container {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .orders-container.is-printing-receipt .order-card:not(.print-target) {
+    display: none !important;
+  }
+
+  .order-card {
+    background: #ffffff !important;
+    color: #111111 !important;
+    border: 1px solid #d4d4d4 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-receipt-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #111111;
+    font-size: 1rem;
+  }
+
+  .print-receipt-brand span {
+    font-size: 0.82rem;
+    color: #555555;
+  }
+
+  .order-items {
+    background: #fafafa !important;
+    border-color: #dddddd !important;
+  }
+
+  .label {
+    color: #444444 !important;
+  }
+
+  .status {
+    border: 1px solid #999999;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
 }

@@ -95,7 +95,7 @@ function CartStepperButton({ item, label = 'Add', fullWidth = false }) {
         <button
           type="button"
           className="card-stepper-btn"
-          disabled={busy}
+          disabled={busy || isSoldOut || quantity >= 50}
           onClick={(e) => handleStep(e, 1)}
           aria-label={`Increase quantity of ${item.name}`}
         >

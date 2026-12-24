@@ -33,6 +33,7 @@ function Settings() {
               <Form.Group controlId="currency" className="mb-3">
                 <Form.Label>Display Currency</Form.Label>
                 <Form.Select
+                  name="currency"
                   value={preferences.currency}
                   onChange={(e) => updatePreferences({ currency: e.target.value })}
                 >
@@ -50,6 +51,7 @@ function Settings() {
               <Form.Group controlId="defaultPaymentMethod" className="mb-3">
                 <Form.Label>Default Checkout Payment</Form.Label>
                 <Form.Select
+                  name="defaultPaymentMethod"
                   value={preferences.defaultPaymentMethod}
                   onChange={(e) => updatePreferences({ defaultPaymentMethod: e.target.value })}
                 >
